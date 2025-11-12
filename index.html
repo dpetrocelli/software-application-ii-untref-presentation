@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 6 - Parte 1 y 2: Introducción a Python y Ecosistema GIS</title>
+
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/theme/white.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        awsBlue: '#0972D3',      // AWS Primary Blue
+                        awsOrange: '#FF9900',    // AWS Orange accent
+                        awsGreen: '#037F0C',     // AWS Success green
+                        awsRed: '#D91515',       // AWS Error red
+                        awsGray900: '#16191F',   // AWS Text primary
+                        awsGray800: '#2B2F36',   // AWS Text secondary
+                        awsGray600: '#5F6B7A',   // AWS Border/Divider
+                        awsGray200: '#E9EBED',   // AWS Background secondary
+                        awsGray100: '#F2F3F3',   // AWS Background tertiary
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom styles -->
+    <style>
+        .reveal {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+        }
+        .reveal h1, .reveal h2, .reveal h3 {
+            text-transform: none;
+            color: #16191F;
+        }
+        .reveal section {
+            color: #16191F;
+            height: 100%;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            max-height: 100vh;
+            padding: 20px;
+        }
+        .reveal .slides {
+            height: 100%;
+            overflow: visible !important;
+        }
+        .reveal .slides section {
+            height: auto;
+            min-height: 100%;
+        }
+        /* Scrollbar personalizada para todas las slides */
+        .reveal section::-webkit-scrollbar {
+            width: 10px;
+        }
+        .reveal section::-webkit-scrollbar-track {
+            background: #E9EBED;
+            border-radius: 5px;
+        }
+        .reveal section::-webkit-scrollbar-thumb {
+            background: #0972D3;
+            border-radius: 5px;
+        }
+        .reveal section::-webkit-scrollbar-thumb:hover {
+            background: #065a9e;
+        }
+        /* Para Firefox */
+        .reveal section {
+            scrollbar-width: thin;
+            scrollbar-color: #0972D3 #E9EBED;
+        }
+        .slide-background {
+            background: linear-gradient(135deg, #f5f5f5 0%, #ececec 100%);
+        }
+        .untref-logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-weight: bold;
+            font-size: 0.8em;
+            color: #16191F;
+        }
+
+        /* ==========================================
+           CODE BLOCKS - Estilo exacto de tp3.html
+           ========================================== */
+        code {
+            background-color: #A2A092;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+            font-size: 0.875em;
+            color: #8B4A2B;
+        }
+
+        pre {
+            background-color: #2E2E2E;
+            padding: 1rem;
+            overflow-x: auto;
+            border-radius: 0.375rem;
+            border: 2px solid #6E6353;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #D1D0CB;
+            border: none;
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        /* Estilos para bloques de código con header */
+        .code-editor {
+            background-color: #2E2E2E;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            border: 2px solid #6E6353;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .code-editor-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #6E6353;
+        }
+
+        .code-editor-filename {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #D1D0CB;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+        }
+
+        .code-editor pre {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .code-editor code {
+            font-family: "JetBrains Mono", monospace !important;
+            color: #D1D0CB !important;
+        }
+
+        /* Colores de sintaxis VSCode Dark Theme */
+        .code-comment { color: #6A9955 !important; }
+        .code-keyword { color: #C586C0 !important; }
+        .code-module { color: #4EC9B0 !important; }
+        .code-function { color: #DCDCAA !important; }
+        .code-variable { color: #9CDCFE !important; }
+        .code-string { color: #CE9178 !important; }
+        .code-number { color: #B5CEA8 !important; }
+        .code-boolean { color: #569CD6 !important; }
+
+        /* Botón de menú flotante */
+        .menu-button {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: #1A2B4C;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .menu-button:hover {
+            transform: scale(1.05);
+            background: #2d4a7c;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Botón de índice */
+        .index-button {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: #0972D3;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .index-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            background: #065a9e;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Panel de navegación lateral */
+        .nav-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            border-left: 1px solid #e5e7eb;
+        }
+
+        .nav-panel.open {
+            right: 0;
+        }
+
+        .nav-panel-header {
+            background: #1A2B4C;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .nav-panel-header h3 {
+            margin: 0;
+            color: white;
+            font-size: 1.5em;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s ease;
+        }
+
+        .close-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #6E6353;
+        }
+
+        .nav-item:hover {
+            background: rgba(26, 43, 76, 0.05);
+            padding-left: 30px;
+            color: #1A2B4C;
+        }
+
+        .nav-item-number {
+            display: inline-block;
+            background: #1A2B4C;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .nav-item-title {
+            font-size: 1em;
+        }
+
+        .nav-section {
+            background: rgba(26, 43, 76, 0.1);
+            padding: 10px 20px;
+            color: #1A2B4C;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Overlay para cerrar el menú */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 998;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* Scroll en bloques de código */
+        .reveal pre {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .reveal pre code {
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Slide 1: Portada -->
+            <section class="slide-background">
+                <div class="untref-logo">
+                    <div class="text-lg font-bold text-awsGray900">UNTREF</div>
+                    <div class="text-xs text-awsGray800">UNIVERSIDAD NACIONAL</div>
+                    <div class="text-xs text-awsGray800">DE TRES DE FEBRERO</div>
+                </div>
+                <div class="flex flex-col items-center justify-center h-full">
+                    <p class="text-sm mb-4 text-awsGray600">Maestría en Generación y Análisis de Información Estadística</p>
+                    <p class="text-base mb-8 text-awsGray800">Aplicaciones de Software II – Sistemas de Información Geográfica</p>
+                    <h1 class="text-7xl font-bold mb-6 text-awsGray900">Unidad 6</h1>
+                    <h2 class="text-5xl font-semibold mb-12 text-awsBlue">Introducción a Python + Ecosistema GIS</h2>
+                    <p class="text-xl text-awsGray600 mt-16">Dr. Lic. David Petrocelli</p>
+                </div>
+            </section>
+
+            <!-- Slide 2: Contenidos del Curso -->
+            <section>
+                <h2 class="text-5xl font-bold mb-12 text-awsBlue">
+                    Contenidos del Curso: Unidad 6
+                </h2>
+                <div class="grid grid-cols-2 gap-6 max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-xl border-2 border-blue-200 hover:border-awsBlue hover:shadow-lg transition-all cursor-pointer" onclick="Reveal.slide(2, 0)">
+                        <div class="flex items-center mb-2">
+                            <span class="text-5xl mr-4">📚</span>
+                            <span class="text-2xl font-semibold text-awsBlue">Introducción al módulo</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-white p-6 rounded-xl border-2 border-green-200 hover:border-awsGreen hover:shadow-lg transition-all cursor-pointer" onclick="Reveal.slide(12, 0)">
+                        <div class="flex items-center mb-2">
+                            <span class="text-5xl mr-4">🐍</span>
+                            <span class="text-2xl font-semibold text-awsGreen">Python, notebooks y POO</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-white p-6 rounded-xl border-2 border-purple-200 hover:border-purple-500 hover:shadow-lg transition-all cursor-pointer" onclick="Reveal.slide(25, 0)">
+                        <div class="flex items-center mb-2">
+                            <span class="text-5xl mr-4">📦</span>
+                            <span class="text-2xl font-semibold text-purple-600">Entornos virtuales</span>
+                        </div>
+                        <p class="text-lg text-purple-500 ml-16">(venv)</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-white p-6 rounded-xl border-2 border-orange-200 hover:border-awsOrange hover:shadow-lg transition-all cursor-pointer" onclick="Reveal.slide(34, 0)">
+                        <div class="flex items-center mb-2">
+                            <span class="text-5xl mr-4">🗺️</span>
+                            <span class="text-2xl font-semibold text-awsOrange">Ecosistema GIS</span>
+                        </div>
+                        <p class="text-sm text-orange-600 ml-16 mt-2">Incluye: GeoPandas, Shapely, datos espaciales y proyecciones</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide de Transición: Introducción al Módulo -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <div class="text-9xl mb-8">📚</div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        Introducción al Módulo
+                    </h2>
+                    <p class="text-3xl text-awsGreen">Conceptos fundamentales de programación</p>
+                    <button onclick="Reveal.slide(1, 0)" class="mt-12 bg-awsBlue hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-lg text-2xl transition-all hover:scale-105 shadow-lg">
+                        ⬅️ Volver al Índice
+                    </button>
+                </div>
+            </section>
+
+            <!-- Slide 3: Introducción - Objetivo General -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Introducción: conceptos generales
+                </h2>
+                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 border-l-4 border-awsBlue p-8 mb-10 rounded-xl max-w-5xl mx-auto shadow-md">
+                    <div class="flex items-center mb-6">
+                        <span class="text-6xl mr-4">🎯</span>
+                        <h3 class="text-4xl font-bold text-awsBlue">OBJETIVO GENERAL</h3>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-awsGray900">
+                        El objetivo general de este curso es <span class="text-awsBlue font-semibold">introducir a los cursantes a la programación
+                        con Python</span> y su <span class="text-awsGreen font-semibold">ecosistema GIS</span> para la <span class="text-awsOrange font-semibold">resolución de problemas</span> mediante una
+                        metodología de trabajo y técnicas de programación específicas.
+                    </p>
+                </div>
+                <div class="space-y-4 max-w-4xl mx-auto">
+                    <div class="bg-gradient-to-r from-orange-50 to-yellow-50 p-6 rounded-xl border-l-4 border-awsOrange shadow-md hover:shadow-lg transition-all">
+                        <p class="text-2xl text-awsOrange font-semibold">💭 Vamos a programar pero... ¿Qué es programar?</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-xl border-l-4 border-purple-400 shadow-md">
+                        <p class="text-2xl text-purple-600">📖 Según la RAE programar es la acción de crear un programa...</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border-l-4 border-awsGreen shadow-md hover:shadow-lg transition-all">
+                        <p class="text-2xl text-awsGreen font-semibold">🤔 Ajá, pero ¿Qué es un programa?</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 4: Definición de Programa -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Introducción: conceptos generales
+                </h2>
+                <div class="flex items-center justify-center mb-8">
+                    <div class="text-8xl">📄</div>
+                </div>
+                <div class="bg-gradient-to-br from-white to-gray-50 p-10 rounded-2xl shadow-2xl max-w-5xl mx-auto border-2 border-awsBlue/30">
+                    <h3 class="text-4xl font-bold mb-8 text-center text-awsBlue">¿Qué es un PROGRAMA?</h3>
+                    <p class="text-2xl leading-relaxed text-awsGray800 text-center">
+                        Un programa es un <span class="text-awsBlue font-bold text-3xl px-2 py-1 bg-blue-100 rounded">algoritmo</span> expresado en algún <span class="text-awsGreen font-semibold">lenguaje de
+                        programación</span>, que una computadora es capaz de <span class="text-awsBlue font-semibold">interpretar y ejecutar</span>,
+                        a los efectos de <span class="text-awsGreen font-semibold">resolver un determinado problema</span>.
+                    </p>
+                </div>
+                <div class="mt-12 flex items-center justify-center">
+                    <div class="bg-blue-100 px-8 py-4 rounded-full border-2 border-awsBlue">
+                        <p class="text-2xl text-awsBlue">🔍 Analicemos un poco esta definición...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 5: ¿Qué es un Algoritmo? -->
+            <section>
+                <h2 class="text-5xl font-bold mb-8 text-awsBlue">
+                    Introducción: conceptos generales
+                </h2>
+                <div class="flex items-center justify-center mb-6">
+                    <div class="text-8xl">⚙️</div>
+                </div>
+                <div class="bg-gray-50/50 p-6 rounded-xl mb-8 max-w-5xl mx-auto border border-gray-300">
+                    <p class="text-xl leading-relaxed text-awsGreen text-center">
+                        Un programa es un <span class="text-awsBlue font-bold text-2xl bg-awsBlue/40 px-2 py-1 rounded">algoritmo</span> expresado en algún lenguaje de
+                        programación, que una computadora es capaz de interpretar y ejecutar,
+                        a los efectos de resolver un determinado problema.
+                    </p>
+                </div>
+
+                <div class="max-w-5xl mx-auto">
+                    <h3 class="text-4xl font-bold mb-6 text-center text-awsBlue">¿Qué es un ALGORITMO?</h3>
+                    <div class="bg-gradient-to-br from-awsBlue/30 to-gray-100/60 border-2 border-awsBlue p-8 rounded-2xl shadow-2xl">
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-awsOrange">
+                                <p class="text-xl font-semibold text-awsOrange">✓ Definidas</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-awsOrange">
+                                <p class="text-xl font-semibold text-awsOrange">✓ No ambiguas</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-awsOrange">
+                                <p class="text-xl font-semibold text-awsOrange">✓ Ordenadas</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-awsOrange">
+                                <p class="text-xl font-semibold text-awsOrange">✓ Finitas</p>
+                            </div>
+                        </div>
+                        <p class="text-2xl text-center leading-relaxed text-awsGray800">
+                            <span class="text-awsBlue font-bold">Conjunto de instrucciones o reglas</span> con las características anteriores que
+                            <span class="text-awsGreen font-bold">permite solucionar un problema</span> y
+                            <span class="text-awsBlue font-bold">llevar a cabo una tarea</span>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: Diagrama de Flujo del Mate -->
+            <section>
+                <h2 class="text-4xl font-bold mb-6 text-awsBlue">Diagrama de Flujo: Algoritmo del Mate</h2>
+                <div class="flex justify-center items-center gap-12">
+                    <svg width="800" height="900" viewBox="0 0 800 900" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Inicio -->
+                        <ellipse cx="400" cy="40" rx="90" ry="35" fill="#4F46E5" stroke="#4F46E5" stroke-width="3"/>
+                        <text x="400" y="48" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">INICIO</text>
+
+                        <!-- Flecha 1 -->
+                        <line x1="400" y1="75" x2="400" y2="110" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 1: Calentar agua -->
+                        <rect x="270" y="110" width="260" height="65" rx="10" fill="#0EA5E9" stroke="#0EA5E9" stroke-width="3"/>
+                        <text x="400" y="137" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">1. Calentar agua a 85°</text>
+                        <text x="400" y="160" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">y poner en termo</text>
+
+                        <!-- Flecha 2 -->
+                        <line x1="400" y1="175" x2="400" y2="200" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 2: Poner bombilla -->
+                        <rect x="270" y="200" width="260" height="55" rx="10" fill="#14B8A6" stroke="#14B8A6" stroke-width="3"/>
+                        <text x="400" y="235" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">2. Poner bombilla en mate</text>
+
+                        <!-- Flecha 3 -->
+                        <line x1="400" y1="255" x2="400" y2="280" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 3: Poner yerba -->
+                        <rect x="270" y="280" width="260" height="65" rx="10" fill="#10B981" stroke="#10B981" stroke-width="3"/>
+                        <text x="400" y="307" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">3. Poner yerba hasta</text>
+                        <text x="400" y="330" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">60% de capacidad</text>
+
+                        <!-- Flecha 4 -->
+                        <line x1="400" y1="345" x2="400" y2="370" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 4: Poner agua (inicio del ciclo) -->
+                        <rect x="270" y="370" width="260" height="55" rx="10" fill="#8B5CF6" stroke="#8B5CF6" stroke-width="3"/>
+                        <text x="400" y="405" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">4. Poner agua en mate</text>
+
+                        <!-- Etiqueta CICLO INICIA -->
+                        <rect x="550" y="377" width="140" height="35" rx="8" fill="#EF4444" stroke="#EF4444" stroke-width="3"/>
+                        <text x="620" y="402" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">CICLO INICIA</text>
+
+                        <!-- Flecha 5 -->
+                        <line x1="400" y1="425" x2="400" y2="450" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 5: Sorber -->
+                        <rect x="270" y="450" width="260" height="55" rx="10" fill="#EC4899" stroke="#EC4899" stroke-width="3"/>
+                        <text x="400" y="485" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">5. Sorber la bombilla</text>
+
+                        <!-- Flecha 6 -->
+                        <line x1="400" y1="505" x2="400" y2="540" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Paso 6: Decisión (rombo) -->
+                        <path d="M 400 540 L 510 625 L 400 710 L 290 625 Z" fill="#FBBF24" stroke="#FBBF24" stroke-width="3"/>
+                        <text x="400" y="615" text-anchor="middle" fill="#1f2937" font-size="16" font-weight="bold">¿Quiere tomar</text>
+                        <text x="400" y="638" text-anchor="middle" fill="#1f2937" font-size="16" font-weight="bold">más mate?</text>
+
+                        <!-- Etiqueta DECISIÓN -->
+                        <rect x="540" y="602" width="160" height="35" rx="8" fill="#F59E0B" stroke="#F59E0B" stroke-width="3"/>
+                        <text x="620" y="627" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">DECISIÓN</text>
+
+                        <!-- Flecha SÍ (vuelve al paso 4) -->
+                        <line x1="290" y1="625" x2="190" y2="625" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+                        <text x="240" y="615" text-anchor="middle" fill="#10B981" font-size="18" font-weight="bold">SÍ</text>
+                        <line x1="190" y1="625" x2="190" y2="397" stroke="#1f2937" stroke-width="3"/>
+                        <line x1="190" y1="397" x2="270" y2="397" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Flecha ciclo curva -->
+                        <path d="M 190 625 Q 135 510 190 397" stroke="#EF4444" stroke-width="4" fill="none" stroke-dasharray="8,8"/>
+                        <text x="115" y="515" text-anchor="middle" fill="#EF4444" font-size="16" font-weight="bold">CICLO</text>
+
+                        <!-- Flecha NO -->
+                        <line x1="400" y1="710" x2="400" y2="750" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+                        <text x="440" y="735" text-anchor="middle" fill="#EF4444" font-size="18" font-weight="bold">NO</text>
+
+                        <!-- Paso 7: Limpiar mate -->
+                        <rect x="270" y="750" width="260" height="55" rx="10" fill="#6366F1" stroke="#6366F1" stroke-width="3"/>
+                        <text x="400" y="785" text-anchor="middle" fill="#fff" font-size="15" font-weight="600">6. Limpiar el mate</text>
+
+                        <!-- Flecha final -->
+                        <line x1="400" y1="805" x2="400" y2="835" stroke="#1f2937" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                        <!-- Fin -->
+                        <ellipse cx="400" cy="865" rx="90" ry="35" fill="#DC2626" stroke="#DC2626" stroke-width="3"/>
+                        <text x="400" y="873" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">FIN</text>
+
+                        <!-- Definición de la punta de flecha OSCURA -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#1f2937" />
+                            </marker>
+                        </defs>
+                    </svg>
+
+                    <!-- Emoji de mate al costado -->
+                    <div class="text-9xl">🧉</div>
+                </div>
+                <div class="mt-6 flex justify-center space-x-6">
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 bg-red-500 rounded mr-2"></div>
+                        <span class="text-lg">CICLO (línea punteada roja)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 bg-yellow-400 rounded mr-2"></div>
+                        <span class="text-lg">DECISIÓN CONDICIONAL (rombo amarillo)</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-6 h-6 bg-blue-500 rounded mr-2"></div>
+                        <span class="text-lg">PROCESOS (rectángulos coloridos)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 7: Lenguaje de Programación -->
+            <section>
+                <h2 class="text-5xl font-bold mb-8 text-awsBlue">
+                    Lenguajes de Programación
+                </h2>
+                <div class="flex items-center justify-center mb-6">
+                    <div class="text-8xl">💻</div>
+                </div>
+                <div class="bg-gray-50/50 p-6 rounded-xl mb-8 max-w-5xl mx-auto border border-gray-300">
+                    <p class="text-xl leading-relaxed text-awsGreen text-center">
+                        Un programa es un algoritmo expresado en algún
+                        <span class="text-awsBlue font-bold text-2xl bg-awsBlue/40 px-2 py-1 rounded">lenguaje de programación</span>, que una computadora es capaz de
+                        <span class="text-awsBlue font-semibold">interpretar</span> y
+                        ejecutar, a los efectos de resolver un determinado problema.
+                    </p>
+                </div>
+
+                <div class="max-w-5xl mx-auto">
+                    <div class="bg-gradient-to-br from-awsBlue/30 to-gray-100/60 border-2 border-awsBlue p-10 rounded-2xl shadow-2xl">
+                        <div class="flex items-center justify-center mb-6">
+                            <span class="text-5xl mr-4">🗣️</span>
+                            <h3 class="text-3xl font-bold text-awsBlue">¿Qué es un Lenguaje de Programación?</h3>
+                        </div>
+                        <p class="text-2xl text-center leading-relaxed text-awsGray800 mb-8">
+                            "Idioma" en el que se escriben los algoritmos para que la computadora
+                            pueda <span class="text-awsBlue font-bold">interpretarlos o compilarlos</span>.
+                        </p>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-blue-100 p-5 rounded-lg border-l-4 border-awsBlue">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-3xl mr-3">📝</span>
+                                    <h4 class="text-xl font-bold text-awsBlue">Sintaxis Propia</h4>
+                                </div>
+                                <p class="text-base text-awsGreen">Conjunto de símbolos y reglas específicas del lenguaje</p>
+                            </div>
+                            <div class="bg-blue-100 p-5 rounded-lg border-l-4 border-awsBlue">
+                                <div class="flex items-center mb-2">
+                                    <span class="text-3xl mr-3">🎯</span>
+                                    <h4 class="text-xl font-bold text-awsBlue">No Ambiguo</h4>
+                                </div>
+                                <p class="text-base text-awsGreen">Instrucciones claras y precisas para la máquina</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 8: Fórmula del Programa -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    La Fórmula del Programa
+                </h2>
+                <div class="flex flex-col items-center justify-center space-y-10">
+                    <div class="bg-gradient-to-r from-awsBlue to-gray-100 px-16 py-10 rounded-2xl text-3xl font-bold shadow-2xl border-4 border-gray-200 max-w-5xl">
+                        <div class="flex items-center justify-center space-x-6">
+                            <span class="text-white">⚙️ ALGORITMO</span>
+                            <span class="text-6xl text-awsBlue">+</span>
+                            <span class="text-white">💻 LENGUAJE</span>
+                            <span class="text-6xl text-awsBlue">=</span>
+                            <span class="text-awsOrange">📱 PROGRAMA</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-8 max-w-6xl w-full">
+                        <div class="bg-blue-100 border-2 border-awsBlue p-8 rounded-xl text-center flex flex-col items-center justify-center">
+                            <div class="text-6xl mb-4">⚙️</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-3">Algoritmo</h3>
+                            <p class="text-lg text-awsGreen">Pasos para resolver el problema</p>
+                        </div>
+                        <div class="bg-blue-100 border-2 border-awsBlue p-8 rounded-xl text-center flex flex-col items-center justify-center">
+                            <div class="text-6xl mb-4">💻</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-3">Lenguaje</h3>
+                            <p class="text-lg text-awsGreen">Sintaxis para comunicarnos</p>
+                        </div>
+                        <div class="bg-blue-100 border-2 border-awsBlue p-8 rounded-xl text-center flex flex-col items-center justify-center">
+                            <div class="text-6xl mb-4">📱</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-3">Programa</h3>
+                            <p class="text-lg text-awsGreen">Software ejecutable</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-blue-50 to-orange-50 border-l-4 border-awsBlue p-8 rounded-xl max-w-5xl shadow-xl">
+                        <div class="flex items-start">
+                            <span class="text-5xl mr-4">⚠️</span>
+                            <div>
+                                <h4 class="text-2xl font-bold text-awsBlue mb-3">¿Por qué necesitamos lenguajes de programación?</h4>
+                                <p class="text-xl leading-relaxed text-awsGray600">
+                                    Los lenguajes de programación son necesarios (hasta el momento) dado que el
+                                    lenguaje natural utilizado por los humanos es <span class="text-awsOrange font-bold text-2xl">AMBIGUO</span>.
+                                    Las computadoras necesitan instrucciones <span class="text-awsBlue font-semibold">precisas y no ambiguas</span>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 9: Compilados vs Interpretados -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Tipos de Lenguajes de Programación
+                </h2>
+                <p class="text-2xl mb-10 text-center text-awsGreen">Los lenguajes de programación pueden ser:</p>
+
+                <div class="grid grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-br from-blue-50/60 to-white border-2 border-awsBlue p-8 rounded-2xl shadow-2xl hover:scale-105 transition-transform flex flex-col">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">🔄</span>
+                            <h3 class="text-3xl font-bold text-awsBlue">COMPILADOS</h3>
+                        </div>
+                        <p class="text-xl leading-relaxed mb-8">
+                            El código fuente es <span class="text-awsBlue font-bold">transformado</span> a un lenguaje comprensible por la
+                            máquina para dar como resultado un <span class="text-awsGreen font-bold">programa ejecutable</span>.
+                        </p>
+                        <div class="space-y-4 flex-grow">
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">✓</span>
+                                <span class="text-lg">Más rápidos en ejecución</span>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">✓</span>
+                                <span class="text-lg">Compilación antes de ejecutar</span>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">📝</span>
+                                <span class="text-lg font-semibold">Ej: C, C++, Rust, Go</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-blue-50/60 to-white border-2 border-awsBlue p-8 rounded-2xl shadow-2xl hover:scale-105 transition-transform flex flex-col">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">⚡</span>
+                            <h3 class="text-3xl font-bold text-awsBlue">INTERPRETADOS</h3>
+                        </div>
+                        <p class="text-xl leading-relaxed mb-8">
+                            El código fuente <span class="text-awsOrange font-bold underline">NO</span> se transforma, sino que es <span class="text-awsBlue font-bold">interpretado en tiempo
+                            real</span> (por un <span class="italic text-awsBlue">intérprete</span>) para poder ejecutarse.
+                        </p>
+                        <div class="space-y-4 flex-grow">
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">✓</span>
+                                <span class="text-lg">Más flexibles y portables</span>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">✓</span>
+                                <span class="text-lg">Ejecución directa del código</span>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg flex items-center">
+                                <span class="mr-3 text-xl">📝</span>
+                                <span class="text-lg font-semibold">Ej: Python, JavaScript, Ruby</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex items-center justify-center">
+                    <div class="bg-blue-50 px-8 py-4 rounded-full border-2 border-awsBlue">
+                        <p class="text-xl text-awsBlue">💡 Python es un lenguaje <span class="font-bold text-awsOrange">INTERPRETADO</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 10: Proceso Compilados -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Proceso: Lenguajes Compilados
+                </h2>
+
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex items-stretch justify-center space-x-8 mb-10">
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl flex flex-col">
+                            <div class="text-7xl text-center mb-4">📄</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">1. Código Fuente</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">El programador escribe el código fuente utilizando un lenguaje de programación</p>
+                            <pre><code>int main() {
+  printf("Hola");
+  return 0;
+}</code></pre>
+                        </div>
+
+                        <div class="text-6xl text-awsBlue flex items-center">→</div>
+
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl flex flex-col">
+                            <div class="text-7xl text-center mb-4">⚙️</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">2. Compilador</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">Traduce el código a lenguaje máquina (binario)</p>
+                            <pre><code>01001000 01100101
+01101100 01101100
+01101111 00100001</code></pre>
+                        </div>
+
+                        <div class="text-6xl text-awsBlue flex items-center">→</div>
+
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl flex flex-col">
+                            <div class="text-7xl text-center mb-4">🚀</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">3. Ejecutable</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">Se genera un archivo .exe que puede ejecutarse directamente</p>
+                            <div class="bg-gray-100 p-4 rounded text-center flex items-center justify-center" style="min-height: 80px;">
+                                <span class="text-5xl font-bold text-awsBlue">EXE</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-awsBlue">
+                        <p class="text-xl text-center text-awsGray600">
+                            <span class="text-awsBlue font-bold">✓ Ventaja:</span> Mayor velocidad de ejecución |
+                            <span class="text-awsOrange font-bold">✗ Desventaja:</span> Proceso de compilación previo necesario
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 11: Proceso Interpretados -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Proceso: Lenguajes Interpretados
+                </h2>
+
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex items-stretch justify-center space-x-8 mb-10">
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl flex flex-col">
+                            <div class="text-7xl text-center mb-4">📄</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">1. Código Fuente</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">El programador escribe el código en Python</p>
+                            <pre><code>def saludar():
+  print("Hola Mundo")
+
+saludar()</code></pre>
+                        </div>
+
+                        <div class="text-6xl text-awsBlue flex items-center">→</div>
+
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl relative flex flex-col">
+                            <div class="absolute -top-4 -right-4 bg-red-600 text-white px-4 py-2 rounded-full font-bold text-sm">
+                                ¡EN TIEMPO REAL!
+                            </div>
+                            <div class="text-7xl text-center mb-4">⚡</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">2. Intérprete</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">Lee y ejecuta el código <span class="text-awsBlue font-bold">línea por línea</span></p>
+                            <div class="bg-gray-100 p-4 rounded flex items-center justify-center" style="min-height: 80px;">
+                                <div class="flex items-center justify-center space-x-3">
+                                    <div class="text-3xl">🐍</div>
+                                    <div class="text-2xl font-bold text-awsBlue">Python</div>
+                                    <div class="text-3xl">→</div>
+                                    <div class="text-2xl font-bold text-awsBlue">CPU</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-6xl text-awsBlue flex items-center">→</div>
+
+                        <div class="flex-1 bg-gradient-to-br from-blue-50/60 to-white p-8 rounded-2xl border-2 border-awsBlue shadow-2xl flex flex-col">
+                            <div class="text-7xl text-center mb-4">✅</div>
+                            <h3 class="text-2xl font-bold text-center mb-4 text-awsBlue">3. Resultado</h3>
+                            <p class="text-lg text-center text-awsGray600 mb-4 flex-grow">Se ejecuta directamente sin generar .exe</p>
+                            <div class="bg-gray-100 p-4 rounded text-center flex flex-col items-center justify-center" style="min-height: 80px;">
+                                <p class="text-2xl font-bold text-awsBlue">Hola Mundo</p>
+                                <p class="text-sm text-gray-400 mt-2">(salida directa)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-awsBlue">
+                        <p class="text-xl text-center text-awsGray600">
+                            <span class="text-awsBlue font-bold">✓ Ventaja:</span> Ejecución inmediata, multiplataforma |
+                            <span class="text-awsOrange font-bold">✗ Desventaja:</span> Más lento que los compilados
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 12: Transición a Python -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <div class="text-9xl mb-8">🐍</div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        Python, notebooks y POO
+                    </h2>
+                    <p class="text-3xl text-awsGreen">Herramientas y conceptos fundamentales</p>
+                    <button onclick="Reveal.slide(1, 0)" class="mt-12 bg-awsGreen hover:bg-green-700 text-white font-bold py-4 px-8 rounded-lg text-2xl transition-all hover:scale-105 shadow-lg">
+                        ⬅️ Volver al Índice
+                    </button>
+                </div>
+            </section>
+
+            <!-- Slide 15: ¿Qué es Python? -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8">¿Qué es Python?</h2>
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-6 rounded mb-6">
+                            <p class="text-xl leading-relaxed">
+                                Python es un lenguaje de programación <span class="text-awsBlue font-bold">interpretado</span>,
+                                de <span class="text-awsBlue font-bold">alto nivel</span> y
+                                <span class="text-awsBlue font-bold">propósito general</span>.
+                            </p>
+                        </div>
+                        <ul class="space-y-3 text-lg">
+                            <li class="fragment">✓ Creado por Guido van Rossum (1991)</li>
+                            <li class="fragment">✓ Nombre inspirado en "Monty Python"</li>
+                            <li class="fragment">✓ Filosofía: código legible y simple</li>
+                            <li class="fragment">✓ Uno de los lenguajes más populares del mundo</li>
+                        </ul>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <div class="bg-yellow-500 w-64 h-64 rounded-full flex items-center justify-center">
+                            <div class="text-9xl">🐍</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 16: Características de Python -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8">Características de Python</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🔤 Sintaxis Simple y Clara</h3>
+                        <p class="text-base">Código muy legible, similar al lenguaje natural</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🔄 Tipado Dinámico</h3>
+                        <p class="text-base">No necesitas declarar tipos de variables</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🌍 Multiplataforma</h3>
+                        <p class="text-base">Funciona en Windows, Mac, Linux</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">📦 Amplio Ecosistema</h3>
+                        <p class="text-base">Miles de bibliotecas y frameworks</p>
+                    </div>
+                    <div class="bg-orange-100 border-l-4 border-awsOrange p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsOrange">👥 Comunidad Activa</h3>
+                        <p class="text-base">Gran soporte y recursos de aprendizaje</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🆓 Open Source</h3>
+                        <p class="text-base">Gratuito y con código abierto</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 13: Stack Tecnológico -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Python, notebooks y POO.
+                </h2>
+
+                <div class="bg-gradient-to-br from-blue-50/60 to-white border-l-4 border-awsBlue p-10 rounded-xl mb-14 max-w-6xl mx-auto shadow-2xl">
+                    <h3 class="text-4xl font-bold mb-8 text-awsBlue">STACK TECNOLÓGICO</h3>
+                    <ul class="space-y-6 text-2xl">
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">●</span>
+                            <span><span class="font-bold text-awsBlue">Lenguaje de programación:</span> Python (versión 3.11 o superior).</span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">●</span>
+                            <span><span class="font-bold text-awsBlue">IDE</span> (Integrated Development Environment): Visual Studio Code / Google Colab.</span>
+                        </li>
+                        <li class="flex items-center">
+                            <span class="text-4xl mr-4">●</span>
+                            <span><span class="font-bold text-awsBlue">Control de versiones:</span> Git mediante la implementación de GitHub.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="flex justify-center items-center space-x-16 mt-16">
+                    <div class="text-center">
+                        <div class="w-40 h-40 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform bg-white p-6">
+                            <svg viewBox="0 0 256 255" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
+                                <defs>
+                                    <linearGradient x1="12.959%" y1="12.039%" x2="79.639%" y2="78.201%" id="pythonOriginal">
+                                        <stop stop-color="#387EB8" offset="0%"></stop>
+                                        <stop stop-color="#366994" offset="100%"></stop>
+                                    </linearGradient>
+                                    <linearGradient x1="19.128%" y1="20.579%" x2="90.742%" y2="88.429%" id="pythonOriginalB">
+                                        <stop stop-color="#FFE052" offset="0%"></stop>
+                                        <stop stop-color="#FFC331" offset="100%"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M126.916.072c-64.832 0-60.784 28.115-60.784 28.115l.072 29.128h61.868v8.745H41.631S.145 61.355.145 126.77c0 65.417 36.21 63.097 36.21 63.097h21.61v-30.356s-1.165-36.21 35.632-36.21h61.362s34.475.557 34.475-33.319V33.97S194.67.072 126.916.072zM92.802 19.66a11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13 11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.13z" fill="url(#pythonOriginal)"></path>
+                                <path d="M128.757 254.126c64.832 0 60.784-28.115 60.784-28.115l-.072-29.127H127.6v-8.745h86.441s41.486 4.705 41.486-60.712c0-65.416-36.21-63.096-36.21-63.096h-21.61v30.355s1.165 36.21-35.632 36.21h-61.362s-34.475-.557-34.475 33.32v56.013s-5.235 33.897 62.518 33.897zm34.114-19.586a11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.131 11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13z" fill="url(#pythonOriginalB)"></path>
+                            </svg>
+                        </div>
+                        <p class="mt-6 text-2xl font-semibold text-awsBlue">Python</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-40 h-40 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform bg-white p-6">
+                            <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
+                                <path d="M127.505 0l-127.505 232.179 26.872 15.453 100.633-182.816 100.633 182.816 26.872-15.453-127.505-232.179z" fill="#0065A9"/>
+                                <path d="M242.152 223.039l-59.276-107.53-59.276 107.53-13.436-7.726 59.276-107.531-59.276-107.53 13.436-7.727 59.276 107.531 59.276-107.531 13.436 7.727-59.276 107.53 59.276 107.531-13.436 7.726z" fill="#007ACC"/>
+                                <path d="M201.844 182.815l-41.505-75.379-41.506 75.379-13.436-7.727 41.506-75.378-41.506-75.379 13.436-7.727 41.506 75.379 41.505-75.379 13.436 7.727-41.505 75.379 41.505 75.378-13.436 7.727z" fill="#1F9CF0"/>
+                            </svg>
+                        </div>
+                        <p class="mt-6 text-2xl font-semibold text-awsBlue">VS Code</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-40 h-40 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform bg-white p-6">
+                            <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
+                                <path fill="#F9AB00" d="M128 25.6L128 76.8 179.2 128 128 179.2 128 230.4 230.4 128z"/>
+                                <path fill="#E37400" d="M25.6 128L76.8 76.8 128 128 76.8 179.2z"/>
+                                <circle cx="128" cy="128" r="25.6" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <p class="mt-6 text-2xl font-semibold text-orange-600">Colab</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-40 h-40 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-transform bg-white p-6">
+                            <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
+                                <path fill="#24292e" d="M128 0C57.3 0 0 57.3 0 128c0 56.6 36.7 104.6 87.5 121.5 6.4 1.2 8.7-2.8 8.7-6.2 0-3-.1-13-.2-23.6-35.6 7.8-43.1-15.2-43.1-15.2-5.8-14.8-14.2-18.7-14.2-18.7-11.6-7.9.9-7.8.9-7.8 12.8.9 19.5 13.1 19.5 13.1 11.4 19.5 29.9 13.9 37.1 10.6 1.2-8.2 4.5-13.9 8.1-17.1-28.4-3.2-58.3-14.2-58.3-63.2 0-14 5-25.4 13.2-34.3-1.3-3.2-5.7-16.3 1.2-34 0 0 10.7-3.4 35 13.1 10.2-2.8 21-4.2 31.8-4.3 10.8.1 21.6 1.5 31.8 4.3 24.3-16.5 35-13.1 35-13.1 6.9 17.7 2.5 30.8 1.2 34 8.2 8.9 13.1 20.3 13.1 34.3 0 49.1-29.9 60-58.4 63.1 4.6 4 8.7 11.8 8.7 23.8 0 17.2-.2 31.1-.2 35.3 0 3.4 2.3 7.4 8.8 6.2C219.4 232.5 256 184.6 256 128 256 57.3 198.7 0 128 0z"/>
+                            </svg>
+                        </div>
+                        <p class="mt-6 text-2xl font-semibold text-awsGray800">GitHub</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 14: Desarrollo de Soluciones -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">
+                    Python, notebooks y POO.
+                </h2>
+
+                <div class="bg-gradient-to-br from-blue-50/60 to-white border-l-4 border-awsBlue p-8 rounded-xl mb-12 max-w-6xl mx-auto shadow-2xl">
+                    <h3 class="text-4xl font-bold mb-6 text-awsBlue">DESARROLLO DE SOLUCIONES</h3>
+                    <p class="text-2xl leading-relaxed text-awsGray800">
+                        En general, podremos pensar en nuestras soluciones, o algoritmos, a partir de un
+                        enfoque basado en procesos, con un esquema similar al que se muestra a continuación:
+                    </p>
+                </div>
+
+                <div class="flex justify-center items-center space-x-12 mt-12 max-w-7xl mx-auto">
+                    <div class="text-center flex-1">
+                        <div class="bg-gradient-to-br from-blue-50/70 to-white border-4 border-awsBlue rounded-2xl p-10 mb-6 shadow-2xl hover:scale-105 transition-transform">
+                            <div class="text-8xl mb-4">📥</div>
+                            <h4 class="font-bold text-4xl text-awsBlue">ENTRADAS</h4>
+                        </div>
+                        <div class="bg-gray-50/60 rounded-xl p-6 border border-awsBlue/30">
+                            <p class="text-xl leading-relaxed">Existirá un ingreso de datos, necesarios para resolver el problema concreto.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-7xl text-awsBlue font-bold">→</div>
+
+                    <div class="text-center flex-1">
+                        <div class="bg-gradient-to-br from-blue-50/70 to-white border-4 border-awsBlue rounded-2xl p-10 mb-6 shadow-2xl hover:scale-105 transition-transform">
+                            <div class="text-8xl mb-4">⚙️</div>
+                            <h4 class="font-bold text-4xl text-awsBlue">PROCESO</h4>
+                        </div>
+                        <div class="bg-gray-50/60 rounded-xl p-6 border border-awsBlue/30">
+                            <p class="text-xl leading-relaxed">Existirá un procesamiento. Utilizando funciones, Cálculos y fórmulas para transformar los datos en soluciones.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-7xl text-awsBlue font-bold">→</div>
+
+                    <div class="text-center flex-1">
+                        <div class="bg-gradient-to-br from-blue-50/70 to-white border-4 border-awsBlue rounded-2xl p-10 mb-6 shadow-2xl hover:scale-105 transition-transform">
+                            <div class="text-8xl mb-4">📤</div>
+                            <h4 class="font-bold text-4xl text-awsBlue">SALIDAS</h4>
+                        </div>
+                        <div class="bg-gray-50/60 rounded-xl p-6 border border-awsBlue/30">
+                            <p class="text-xl leading-relaxed">Se devolverán los Resultados obtenidos a partir de los datos y los cálculos realizados.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NUEVAS SECCIONES A AGREGAR -->
+
+            <!-- Slide 17: Python - Aplicaciones Múltiples -->
+            <section>
+                <h2 class="text-3xl font-bold mb-4 text-awsBlue">¿Por qué Python? Versatilidad y Poder</h2>
+                <div class="grid grid-cols-3 gap-3 max-w-7xl mx-auto">
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">📊 Ciencia de Datos</h3>
+                        <p class="text-sm">Pandas, NumPy, SciPy - Análisis y manipulación de datos</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🗺️ Análisis Espacial (GIS)</h3>
+                        <p class="text-sm">GeoPandas, Shapely, Fiona, Rasterio - Mapas y geometrías</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">📈 Visualización</h3>
+                        <p class="text-sm">Matplotlib, Plotly, Folium - Gráficos y mapas interactivos</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🤖 Machine Learning</h3>
+                        <p class="text-sm">Scikit-learn, TensorFlow, PyTorch - IA y predicción</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🌐 Desarrollo Web</h3>
+                        <p class="text-sm">Django, Flask, FastAPI - Aplicaciones web completas</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🔬 Investigación Científica</h3>
+                        <p class="text-sm">Astropy, BioPython - Astronomía, biología, física</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🎮 Automatización</h3>
+                        <p class="text-sm">Selenium, Scrapy, Requests - Web scraping y bots</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">💾 Bases de Datos</h3>
+                        <p class="text-sm">SQLAlchemy, psycopg2 - Conexión y consultas SQL</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">☁️ Cloud Computing</h3>
+                        <p class="text-sm">Boto3 (AWS), Azure SDK - Infraestructura en la nube</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🎨 Procesamiento de Imágenes</h3>
+                        <p class="text-sm">Pillow, OpenCV - Edición y análisis de imágenes</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🔐 Ciberseguridad</h3>
+                        <p class="text-sm">Scapy, Cryptography - Análisis de redes y encriptación</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-3 rounded-lg">
+                        <h3 class="text-lg font-bold mb-1 text-awsBlue">🎯 DevOps</h3>
+                        <p class="text-sm">Ansible, Fabric - Automatización de infraestructura</p>
+                    </div>
+                </div>
+                <div class="mt-4 bg-gradient-to-r from-blue-50 to-cyan-50 px-6 py-4 rounded-xl border-2 border-awsBlue max-w-5xl mx-auto">
+                    <p class="text-xl text-center text-awsGray900">
+                        <span class="text-awsBlue font-bold">Python es versátil:</span>
+                        desde análisis de datos hasta IA, web, automatización y más
+                    </p>
+                </div>
+            </section>
+
+            <!-- Slide 18: Python Notebooks - Jupyter -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8 text-awsBlue">Python Notebooks (Jupyter)</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid grid-cols-2 gap-8">
+                        <!-- Columna Izquierda: ¿Qué es? -->
+                        <div>
+                            <div class="bg-gradient-to-br from-orange-50 to-orange-100 border-l-4 border-awsOrange p-6 rounded-xl shadow-md">
+                                <div class="flex items-center mb-4">
+                                    <span class="text-5xl mr-4">📓</span>
+                                    <h3 class="text-2xl font-bold text-awsOrange">¿Qué es un Notebook?</h3>
+                                </div>
+                                <p class="text-lg leading-relaxed mb-4 text-awsGray800">
+                                    Documento interactivo que combina:
+                                </p>
+                                <div class="space-y-3">
+                                    <div class="flex items-center bg-white p-3 rounded-lg">
+                                        <span class="text-2xl mr-3">💻</span>
+                                        <span class="text-lg text-awsGray900">Código ejecutable</span>
+                                    </div>
+                                    <div class="flex items-center bg-white p-3 rounded-lg">
+                                        <span class="text-2xl mr-3">📝</span>
+                                        <span class="text-lg text-awsGray900">Texto explicativo (Markdown)</span>
+                                    </div>
+                                    <div class="flex items-center bg-white p-3 rounded-lg">
+                                        <span class="text-2xl mr-3">📊</span>
+                                        <span class="text-lg text-awsGray900">Visualizaciones</span>
+                                    </div>
+                                    <div class="flex items-center bg-white p-3 rounded-lg">
+                                        <span class="text-2xl mr-3">⚡</span>
+                                        <span class="text-lg text-awsGray900">Resultados en tiempo real</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Ejemplo -->
+                        <div>
+                            <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl shadow-md border-l-4 border-awsBlue">
+                                <div class="flex items-center mb-4">
+                                    <span class="text-4xl mr-3">⚙️</span>
+                                    <h4 class="text-2xl font-bold text-awsBlue">Ejemplo de Celda</h4>
+                                </div>
+                                <pre><code># Celda de código Python
+import pandas as pd
+
+# Cargar datos
+df = pd.read_csv('datos.csv')
+
+# Visualizar primeras filas
+df.head()</code></pre>
+                                <div class="bg-green-50 border-l-4 border-awsGreen p-3 rounded-lg">
+                                    <div class="flex items-center">
+                                        <span class="text-2xl mr-2">✅</span>
+                                        <p class="text-lg font-semibold text-awsGreen">Resultado se muestra inmediatamente debajo</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 19: Ventajas de Notebooks -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8 text-awsBlue">Ventajas de los Notebooks</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid grid-cols-2 gap-6">
+                        <!-- Columna Izquierda -->
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border-l-4 border-awsBlue shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">🔄</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Exploración Interactiva</h3>
+                                        <p class="text-lg text-awsGray800">Ejecuta código paso a paso y ve resultados inmediatos</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border-l-4 border-awsBlue shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">📊</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Visualización Inline</h3>
+                                        <p class="text-lg text-awsGray800">Gráficos y mapas se muestran directamente en el notebook</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-orange-50 to-orange-100 p-6 rounded-xl border-l-4 border-awsOrange shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">🎓</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsOrange">Ideal para Enseñanza</h3>
+                                        <p class="text-lg text-awsGray800">Perfecto para tutoriales y demostraciones</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha -->
+                        <div class="space-y-4">
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border-l-4 border-awsBlue shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">📝</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Documentación Integrada</h3>
+                                        <p class="text-lg text-awsGray800">Combina código con explicaciones en el mismo documento</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-6 rounded-xl border-l-4 border-awsBlue shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">♻️</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Reproducibilidad</h3>
+                                        <p class="text-lg text-awsGray800">Comparte análisis completos con código y resultados</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-green-50 to-green-100 p-6 rounded-xl border-l-4 border-awsGreen shadow-md">
+                                <div class="flex items-start">
+                                    <span class="text-4xl mr-4">💻</span>
+                                    <div>
+                                        <h3 class="text-2xl font-bold mb-2 text-awsGreen">Soporte en VS Code</h3>
+                                        <p class="text-lg text-awsGray800">Integración nativa con tu IDE preferido</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 19b: Cómo usar Google Colab -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8 text-awsBlue">Cómo usar Google Colab</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-r from-orange-50 to-yellow-50 border-l-4 border-awsOrange p-6 rounded-xl mb-8">
+                        <div class="flex items-center mb-4">
+                            <span class="text-5xl mr-4">💻</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-awsOrange">Google Colaboratory</h3>
+                                <p class="text-lg text-awsGray800">Notebooks en la nube, gratis y sin instalación</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <h3 class="text-2xl font-bold text-awsBlue mb-4">Pasos para empezar:</h3>
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                                <p class="font-bold text-awsBlue mb-2">1. Acceder a Colab</p>
+                                <p class="text-base">Ir a <code class="bg-white px-2 py-1 rounded text-awsOrange">colab.research.google.com</code></p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                                <p class="font-bold text-awsBlue mb-2">2. Crear nuevo notebook</p>
+                                <p class="text-base">Clic en "Archivo" → "Nuevo notebook"</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                                <p class="font-bold text-awsBlue mb-2">3. Escribir código</p>
+                                <p class="text-base">Escribir código Python en las celdas</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                                <p class="font-bold text-awsBlue mb-2">4. Ejecutar</p>
+                                <p class="text-base">Presionar <kbd class="bg-awsGray800 text-white px-2 py-1 rounded text-sm">Shift + Enter</kbd> para ejecutar</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-2xl font-bold text-awsGreen mb-4">Ejemplo de código en Colab:</h3>
+                            <pre><code># Instalar una biblioteca
+!pip install geopandas
+
+# Importar bibliotecas
+import pandas as pd
+import geopandas as gpd
+
+# Cargar datos desde URL
+url = "https://ejemplo.com/datos.geojson"
+gdf = gpd.read_file(url)
+
+# Visualizar mapa
+gdf.plot(figsize=(10, 6))
+</code></pre>
+                            <div class="mt-4 bg-green-50 p-4 rounded-lg border-l-4 border-awsGreen">
+                                <p class="text-base text-awsGreen">
+                                    <span class="font-bold">Ventaja:</span> No necesitas instalar Python localmente,
+                                    todo corre en la nube de Google
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 20: Programación Orientada a Objetos (POO) -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8 text-awsBlue">Programación Orientada a Objetos (POO)</h2>
+                <div class="bg-blue-100 border-l-4 border-awsBlue p-6 rounded mb-6">
+                    <p class="text-xl leading-relaxed">
+                        La POO es un <span class="text-awsBlue font-bold">paradigma de programación</span> que organiza
+                        el código en <span class="text-awsBlue font-bold">objetos</span> que combinan datos (atributos)
+                        y comportamientos (métodos).
+                    </p>
+                </div>
+                <div class="flex items-center gap-8">
+                    <div class="grid grid-cols-2 gap-8 flex-1">
+                        <div class="bg-blue-100 border-2 border-awsBlue p-6 rounded-lg">
+                            <h3 class="text-2xl font-bold mb-3 text-awsBlue">Mundo Real</h3>
+                            <p class="text-lg mb-3">Un <span class="text-awsBlue">auto</span> tiene:</p>
+                            <ul class="space-y-2 text-lg">
+                                <li>Propiedades: color, marca, modelo</li>
+                                <li>Acciones: arrancar, frenar, acelerar</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-50/80 border-2 border-gray-300 p-6 rounded-lg">
+                            <h3 class="text-2xl font-bold mb-3 text-awsBlue">En Python</h3>
+                            <p class="text-lg mb-3">Un <span class="text-awsBlue">objeto</span> tiene:</p>
+                            <ul class="space-y-2 text-lg">
+                                <li>Atributos: datos que almacena</li>
+                                <li>Métodos: funciones que puede ejecutar</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <!-- Mate al costado -->
+                    <div class="text-9xl">🧉</div>
+                </div>
+            </section>
+
+            <!-- Slide 21: Conceptos Clave de POO -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8">Conceptos Clave de POO</h2>
+                <div class="space-y-4">
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-5 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🏛️ Clase</h3>
+                        <p class="text-lg">Plantilla o molde para crear objetos (como un plano de construcción)</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-5 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">📦 Objeto</h3>
+                        <p class="text-lg">Instancia específica de una clase (como una casa construida con el plano)</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-5 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🔒 Encapsulamiento</h3>
+                        <p class="text-lg">Ocultar detalles internos y exponer solo lo necesario</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-5 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsBlue">🧬 Herencia</h3>
+                        <p class="text-lg">Crear nuevas clases basadas en clases existentes</p>
+                    </div>
+                    <div class="bg-orange-100 border-l-4 border-awsOrange p-5 rounded">
+                        <h3 class="text-xl font-bold mb-2 text-awsOrange">🎭 Polimorfismo</h3>
+                        <p class="text-lg">Mismo método, diferentes comportamientos según el objeto</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 22: Ejemplo de POO en Python -->
+            <section>
+                <h2 class="text-4xl font-bold mb-6">Ejemplo: Clase en Python</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <pre><code>class Punto:
+    """Representa un punto en el espacio 2D"""
+
+    def __init__(self, x, y):
+        self.x = x  # Atributo
+        self.y = y  # Atributo
+
+    def distancia_origen(self):
+        """Método que calcula distancia"""
+        import math
+        return math.sqrt(self.x**2 + self.y**2)
+
+# Crear objetos
+p1 = Punto(3, 4)
+p2 = Punto(0, 5)
+
+# Usar métodos
+print(p1.distancia_origen())  # 5.0
+print(p2.distancia_origen())  # 5.0</code></pre>
+                    </div>
+                    <div class="flex flex-col justify-center space-y-4">
+                        <div class="bg-blue-50 p-4 rounded">
+                            <p class="text-lg"><span class="text-awsBlue font-bold">Clase:</span> Punto (plantilla)</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded">
+                            <p class="text-lg"><span class="text-awsBlue font-bold">Atributos:</span> x, y (datos)</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded">
+                            <p class="text-lg"><span class="text-awsBlue font-bold">Método:</span> distancia_origen() (comportamiento)</p>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded">
+                            <p class="text-lg"><span class="text-awsBlue font-bold">Objetos:</span> p1, p2 (instancias)</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 23: POO en el Ecosistema GIS -->
+            <section>
+                <h2 class="text-4xl font-bold mb-8">POO en el Ecosistema GIS</h2>
+                <p class="text-xl mb-6 text-awsGreen">GeoPandas y otras bibliotecas GIS usan POO intensivamente:</p>
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r from-blue-50 to-white p-6 rounded-lg">
+                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">GeoDataFrame (Clase)</h3>
+                        <p class="text-lg">Objeto que representa una tabla con geometrías espaciales</p>
+                        <pre><code>gdf = gpd.read_file('provincias.shp')  # Objeto GeoDataFrame</code></pre>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-50 to-white p-6 rounded-lg">
+                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Point, Polygon (Clases de Shapely)</h3>
+                        <p class="text-lg">Objetos geométricos con métodos espaciales</p>
+                        <pre><code>punto = Point(-58.38, -34.60)  # Buenos Aires
+area = poligono.area  # Atributo
+contiene = poligono.contains(punto)  # Método</code></pre>
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-50 to-white p-6 rounded-lg">
+                        <h3 class="text-2xl font-bold mb-2 text-awsBlue">Ventaja: Código Intuitivo</h3>
+                        <p class="text-lg">Los objetos representan entidades del mundo real de forma natural</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide de Transición: Entornos Virtuales -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <div class="text-9xl mb-8">📦</div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        Entornos Virtuales
+                    </h2>
+                    <p class="text-3xl text-awsGreen">Aislamiento y gestión de dependencias</p>
+                    <button onclick="Reveal.slide(1, 0)" class="mt-12 bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-8 rounded-lg text-2xl transition-all hover:scale-105 shadow-lg">
+                        ⬅️ Volver al Índice
+                    </button>
+                </div>
+            </section>
+
+            <!-- Slide 24: ¿Qué es un Entorno Virtual? -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">¿Qué es un Entorno Virtual?</h2>
+                <div class="flex items-center gap-8">
+                    <div class="flex-1">
+                        <div class="bg-blue-100 border-l-4 border-awsBlue p-8 mb-8 rounded-xl shadow-2xl">
+                            <div class="flex items-center mb-6">
+                                <span class="text-6xl mr-4">🔒</span>
+                                <h3 class="text-4xl font-bold text-awsBlue">DEFINICIÓN</h3>
+                            </div>
+                            <p class="text-2xl leading-relaxed text-awsGray800">
+                                Un entorno virtual es un <span class="text-awsBlue font-semibold">espacio aislado</span> donde podés instalar
+                                paquetes de Python <span class="text-awsBlue font-semibold">sin afectar</span> la instalación global del sistema.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="bg-gradient-to-br from-awsBlue/20 to-gray-100/60 border-2 border-awsBlue p-6 rounded-xl">
+                                <h4 class="text-2xl font-bold mb-3 text-awsBlue">✓ Con Entorno Virtual</h4>
+                                <ul class="space-y-2 text-lg">
+                                    <li>Dependencias aisladas</li>
+                                    <li>Sin conflictos entre proyectos</li>
+                                    <li>Fácil de reproducir</li>
+                                </ul>
+                            </div>
+                            <div class="bg-gradient-to-br from-awsOrange/15 to-gray-100/60 border-2 border-awsOrange p-6 rounded-xl">
+                                <h4 class="text-2xl font-bold mb-3 text-red-400">✗ Sin Entorno Virtual</h4>
+                                <ul class="space-y-2 text-lg">
+                                    <li>Conflictos de versiones</li>
+                                    <li>Instalación global desordenada</li>
+                                    <li>Difícil de compartir</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Mate al costado -->
+                    <div class="text-9xl">🧉</div>
+                </div>
+            </section>
+
+            <!-- Slide 25: ¿Por qué usar venv? -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">¿Por qué usar venv?</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="bg-blue-100 border-l-4 border-awsBlue p-8 mb-10 rounded-xl">
+                        <p class="text-2xl leading-relaxed text-awsGray800">
+                            <span class="text-awsBlue font-bold">venv</span> es el módulo estándar de Python para crear entornos virtuales.
+                            Es <span class="text-awsBlue font-semibold">simple, ligero y viene incluido</span> con Python 3.3+.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div class="bg-blue-100 border-2 border-awsBlue p-6 rounded-xl">
+                                <div class="flex items-center mb-4">
+                                    <span class="text-5xl mr-4">🎯</span>
+                                    <h3 class="text-2xl font-bold text-awsBlue">Proyecto A</h3>
+                                </div>
+                                <pre><code>Django 4.2
+
+                                        pandas 2.0
+
+                                        geopandas 0.14</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-blue-100 border-2 border-awsBlue p-6 rounded-xl">
+                                <div class="flex items-center mb-4">
+                                    <span class="text-5xl mr-4">🎯</span>
+                                    <h3 class="text-2xl font-bold text-awsBlue">Proyecto B</h3>
+                                </div>
+                                <pre><code>Django 3.2
+
+                                        pandas 1.5
+
+                                        folium 0.15</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-gradient-to-r from-blue-50 to-cyan-50 px-8 py-6 rounded-xl border-2 border-awsBlue">
+                        <p class="text-2xl text-center text-awsGray800">
+                            <span class="text-awsBlue font-bold">Cada proyecto tiene su propio entorno aislado</span>
+                            → Sin conflictos de versiones
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 26: Crear un Entorno Virtual con venv -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Crear un Entorno Virtual con venv</h2>
+                <div class="max-w-6xl mx-auto space-y-8">
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-8 rounded-xl">
+                        <h3 class="text-3xl font-bold mb-6 text-awsBlue">Paso 1: Crear el entorno</h3>
+                        <pre><code>$ python -m venv nombre_entorno</code></pre>
+                        <p class="text-xl text-awsGray800 mt-4">Ejemplo: <code class="text-awsBlue bg-blue-100 px-2 py-1 rounded">python -m venv venv_gis</code></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h4 class="text-2xl font-bold mb-4 text-awsBlue flex items-center">
+                                <span class="text-4xl mr-3">🐧</span>
+                                Linux / Mac
+                            </h4>
+                            <pre><code>$ source venv_gis/bin/activate</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h4 class="text-2xl font-bold mb-4 text-awsBlue flex items-center">
+                                <span class="text-4xl mr-3">🪟</span>
+                                Windows
+                            </h4>
+                            <pre><code>$ venv_gis\Scripts\activate</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-green-50 p-6 rounded-xl border-2 border-awsGreen">
+                        <p class="text-2xl text-center">
+                            <span class="text-awsGreen font-bold">Sabrás que está activo</span> cuando veas
+                            <code class="text-awsGray900 bg-white px-3 py-1 rounded font-mono">(venv_gis)</code>
+                            en tu terminal
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 27: Trabajar con el Entorno Virtual -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Trabajar con el Entorno Virtual</h2>
+                <div class="max-w-6xl mx-auto space-y-6">
+                    <div class="bg-blue-50 border-l-4 border-awsBlue p-8 rounded-xl">
+                        <h3 class="text-3xl font-bold mb-6 text-awsBlue">Instalar paquetes</h3>
+                        <pre><code>$ pip install geopandas
+$ pip install folium
+$ pip install matplotlib</code></pre>
+                        <p class="text-xl text-awsGray800">Los paquetes se instalan <span class="text-awsBlue font-bold">solo en este entorno</span></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h4 class="text-2xl font-bold mb-4 text-awsBlue">Ver paquetes instalados</h4>
+                            <pre><code>$ pip list</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h4 class="text-2xl font-bold mb-4 text-awsBlue">Desactivar entorno</h4>
+                            <pre><code>$ deactivate</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-8 rounded-xl border-2 border-awsBlue">
+                        <div class="flex items-center justify-center">
+                            <span class="text-5xl mr-4">💡</span>
+                            <p class="text-2xl">
+                                <span class="text-awsBlue font-bold">Tip:</span>
+                                <span class="text-awsGray800">Siempre activa el entorno antes de trabajar en tu proyecto</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 28: requirements.txt -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Compartir dependencias: requirements.txt</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="bg-blue-100 border-l-4 border-awsBlue p-8 mb-8 rounded-xl">
+                        <p class="text-2xl leading-relaxed text-awsGray800">
+                            El archivo <code class="text-awsBlue font-bold text-3xl">requirements.txt</code> lista todas las dependencias
+                            de tu proyecto para que otros puedan <span class="text-awsBlue font-semibold">reproducir el mismo entorno</span>.
+                        </p>
+                    </div>
+
+                    <div class="space-y-6 mb-8">
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h3 class="text-3xl font-bold mb-4 text-awsBlue">📝 Generar archivo</h3>
+                            <p class="text-lg text-awsGray800 mb-4">Guarda todas las dependencias actuales</p>
+                            <pre><code>$ pip freeze > requirements.txt</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-2 border-awsBlue p-6 rounded-xl">
+                            <h3 class="text-3xl font-bold mb-4 text-awsBlue">📥 Instalar desde archivo</h3>
+                            <p class="text-lg text-awsGray800 mb-4">Instala todas las dependencias listadas</p>
+                            <pre><code>$ pip install -r requirements.txt</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-xl border-2 border-awsBlue">
+                        <h4 class="text-2xl font-bold mb-4 text-awsBlue">Ejemplo de requirements.txt:</h4>
+                        <pre><code>geopandas==0.14.0
+pandas==2.0.3
+folium==0.15.0
+matplotlib==3.7.2
+shapely==2.0.1</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 29: Flujo de Trabajo con venv -->
+            <section>
+                <div class="scrollable-slide">
+                    <h2 class="text-4xl font-bold mb-6 text-awsBlue">Flujo de Trabajo Recomendado</h2>
+                    <div class="max-w-5xl mx-auto">
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-awsBlue text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">1</div>
+                                <h3 class="text-lg font-bold text-awsBlue">Crear proyecto y entorno</h3>
+                            </div>
+                            <pre><code>$ mkdir mi_proyecto && cd mi_proyecto && python -m venv venv</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-awsBlue text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">2</div>
+                                <h3 class="text-lg font-bold text-awsBlue">Activar entorno</h3>
+                            </div>
+                            <pre><code># Linux/Mac
+$ source venv/bin/activate
+
+# Windows
+$ venv\Scripts\activate</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-awsBlue text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">3</div>
+                                <h3 class="text-lg font-bold text-awsBlue">Instalar dependencias</h3>
+                            </div>
+                            <pre><code>$ pip install geopandas pandas matplotlib</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-awsBlue text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">4</div>
+                                <h3 class="text-lg font-bold text-awsBlue">Trabajar en tu proyecto</h3>
+                            </div>
+                            <pre><code>$ python mi_script.py</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 border-l-4 border-awsBlue p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-awsBlue text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">5</div>
+                                <h3 class="text-lg font-bold text-awsBlue">Guardar dependencias</h3>
+                            </div>
+                            <pre><code>$ pip freeze > requirements.txt</code></pre>
+                        </div>
+
+                        <div class="bg-gray-100 border-l-4 border-gray-400 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <div class="bg-gray-600 text-white font-bold text-lg w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mr-3">6</div>
+                                <h3 class="text-lg font-bold text-awsGray800">Desactivar cuando termines</h3>
+                            </div>
+                            <pre><code>$ deactivate</code></pre>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 30: venv vs conda -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">venv vs conda</h2>
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid grid-cols-2 gap-8">
+                        <div class="bg-blue-100 border-2 border-awsBlue p-8 rounded-xl">
+                            <div class="flex items-center mb-6">
+                                <span class="text-6xl mr-4">📦</span>
+                                <h3 class="text-4xl font-bold text-awsBlue">venv</h3>
+                            </div>
+                            <ul class="space-y-4 text-xl">
+                                <li class="flex items-start">
+                                    <span class="text-awsBlue mr-3">✓</span>
+                                    <span>Incluido con Python 3.3+</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-awsBlue mr-3">✓</span>
+                                    <span>Ligero y simple</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-awsBlue mr-3">✓</span>
+                                    <span>Solo para Python</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-awsBlue mr-3">✓</span>
+                                    <span>Usa pip para paquetes</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-awsBlue mr-3">✓</span>
+                                    <span>Recomendado para proyectos Python puros</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-gray-50/80 border-2 border-gray-300 p-8 rounded-xl">
+                            <div class="flex items-center mb-6">
+                                <span class="text-6xl mr-4">🐍</span>
+                                <h3 class="text-4xl font-bold text-awsGreen">conda</h3>
+                            </div>
+                            <ul class="space-y-4 text-xl text-awsGreen">
+                                <li class="flex items-start">
+                                    <span class="text-gray-500 mr-3">•</span>
+                                    <span>Requiere Anaconda/Miniconda</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-gray-500 mr-3">•</span>
+                                    <span>Más pesado pero más completo</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-gray-500 mr-3">•</span>
+                                    <span>Multilenguaje (R, C++, etc.)</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-gray-500 mr-3">•</span>
+                                    <span>Gestor de paquetes propio</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-gray-500 mr-3">•</span>
+                                    <span>Útil para ciencia de datos compleja</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-gradient-to-r from-blue-50 to-cyan-50 p-8 rounded-xl border-2 border-awsBlue">
+                        <p class="text-2xl text-center">
+                            <span class="text-awsBlue font-bold">En este curso usaremos venv</span>
+                            por su simplicidad y porque viene incluido con Python
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Ejercicio Práctico - Entornos Virtuales -->
+            <section>
+                <h2 class="text-4xl font-bold mb-6 text-awsBlue">Ejercicio Práctico: Entornos Virtuales</h2>
+                <div class="max-w-7xl mx-auto">
+                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-awsGreen mb-6">
+                        <div class="flex items-center">
+                            <span class="text-4xl mr-3">🎯</span>
+                            <div>
+                                <h3 class="text-2xl font-bold text-awsGreen">Objetivo</h3>
+                                <p class="text-lg text-awsGray800">Crear un entorno virtual, instalar paquetes y gestionar dependencias</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                            <p class="font-bold text-awsBlue mb-2">1. Crear un nuevo proyecto</p>
+                            <pre><code>$ mkdir mi_proyecto_gis
+$ cd mi_proyecto_gis</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                            <p class="font-bold text-awsBlue mb-2">2. Crear entorno virtual</p>
+                            <pre><code>$ python3 -m venv venv</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                            <p class="font-bold text-awsBlue mb-2">3. Activar el entorno</p>
+                            <pre><code># Linux/Mac: source venv/bin/activate
+# Windows: venv\Scripts\activate</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                            <p class="font-bold text-awsBlue mb-2">4. Instalar paquetes</p>
+                            <pre><code>$ pip install pandas matplotlib geopandas</code></pre>
+                        </div>
+
+                        <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-awsBlue">
+                            <p class="font-bold text-awsBlue mb-2">5. Generar requirements.txt</p>
+                            <pre><code>$ pip freeze > requirements.txt</code></pre>
+                        </div>
+
+                        <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-awsOrange">
+                            <p class="font-bold text-awsOrange mb-2">💡 Desafío adicional</p>
+                            <p class="text-sm text-awsGray800">Crea un segundo entorno virtual con diferentes versiones de paquetes y compáralos</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide de Transición: Ecosistema GIS -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <div class="text-9xl mb-8">🗺️</div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        Ecosistema GIS
+                    </h2>
+                    <p class="text-3xl text-awsGreen">Herramientas para análisis geoespacial</p>
+                    <button onclick="Reveal.slide(1, 0)" class="mt-12 bg-awsOrange hover:bg-orange-700 text-white font-bold py-4 px-8 rounded-lg text-2xl transition-all hover:scale-105 shadow-lg">
+                        ⬅️ Volver al Índice
+                    </button>
+                </div>
+            </section>
+
+            <!-- Slide: ¿Qué es un SIG/GIS? -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">¿Qué es un SIG/GIS?</h2>
+                <div class="bg-gradient-to-br from-blue-50/90 to-white border-l-4 border-awsBlue p-10 mb-12 rounded-xl shadow-2xl max-w-6xl mx-auto">
+                    <div class="flex items-center mb-6">
+                        <span class="text-6xl mr-6">🌍</span>
+                        <div>
+                            <h3 class="text-4xl font-bold text-awsBlue mb-2 whitespace-nowrap">Sistema de Información Geográfica</h3>
+                            <p class="text-2xl text-awsGreen">(Geographic Information System)</p>
+                        </div>
+                    </div>
+                    <p class="text-2xl leading-relaxed text-awsGray800">
+                        Es un <span class="text-awsBlue font-bold whitespace-nowrap">conjunto de herramientas</span> diseñadas para <span class="text-awsBlue font-bold whitespace-nowrap">capturar, almacenar, manipular, analizar y visualizar</span> datos espaciales o geográficos.
+                    </p>
+                </div>
+                <div class="grid grid-cols-3 gap-6 max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-br from-green-50/90 to-white p-6 rounded-lg border-l-4 border-green-600 shadow-xl">
+                        <div class="text-5xl mb-4 text-center">📍</div>
+                        <h4 class="text-xl font-bold mb-3 text-green-700 text-center whitespace-nowrap">DATOS ESPACIALES</h4>
+                        <p class="text-base text-awsGray800 text-center leading-tight">Información vinculada a ubicaciones geográficas</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50/90 to-white p-6 rounded-lg border-l-4 border-awsBlue shadow-xl">
+                        <div class="text-5xl mb-4 text-center">🔍</div>
+                        <h4 class="text-xl font-bold mb-3 text-awsBlue text-center">ANÁLISIS</h4>
+                        <p class="text-base text-awsGray800 text-center leading-tight">Procesamiento y consultas espaciales</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50/90 to-white p-6 rounded-lg border-l-4 border-purple-600 shadow-xl">
+                        <div class="text-5xl mb-4 text-center">📊</div>
+                        <h4 class="text-xl font-bold mb-3 text-purple-700 text-center">VISUALIZACIÓN</h4>
+                        <p class="text-base text-awsGray800 text-center leading-tight">Mapas y representaciones gráficas</p>
+                    </div>
+                </div>
+            </section>
+            <!-- Slide 37: Conceptos Clave de Unidades Anteriores -->
+            <section>
+                <h2 class="text-5xl font-bold mb-4 text-awsBlue text-center">
+                    📚 Conceptos Clave de Unidades Anteriores
+                </h2>
+                <p class="text-xl text-center text-awsGray600 mb-6">Repaso de definiciones fundamentales de las Unidades 2, 3 y 4</p>
+
+                <div class="space-y-5 max-w-7xl mx-auto">
+                    <!-- UNIDAD 2 -->
+                    <div class="bg-gradient-to-r from-blue-50/90 to-white border-4 border-awsBlue rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="text-5xl">🗺️</div>
+                            <div>
+                                <h3 class="text-3xl font-bold text-awsBlue">Unidad 2</h3>
+                                <p class="text-base text-awsGray600 font-semibold">Fundamentos, Fuentes y Formatos</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-3">
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-blue-500">
+                                <div class="text-2xl mb-2 text-center">📐</div>
+                                <p class="text-sm font-bold text-awsBlue mb-1 text-center">Datos Vectoriales</p>
+                                <p class="text-xs text-awsGray800">Representación mediante <strong>puntos, líneas y polígonos</strong></p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-blue-500">
+                                <div class="text-2xl mb-2 text-center">🎨</div>
+                                <p class="text-sm font-bold text-awsBlue mb-1 text-center">Datos Raster</p>
+                                <p class="text-xs text-awsGray800">Matriz de <strong>celdas (píxeles)</strong> con información continua</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-blue-500">
+                                <div class="text-2xl mb-2 text-center">🛰️</div>
+                                <p class="text-sm font-bold text-awsBlue mb-1 text-center">Teledetección</p>
+                                <p class="text-xs text-awsGray800">Captura mediante <strong>sensores remotos</strong></p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-blue-500">
+                                <div class="text-2xl mb-2 text-center">📍</div>
+                                <p class="text-sm font-bold text-awsBlue mb-1 text-center">Georeferenciación</p>
+                                <p class="text-xs text-awsGray800">Asignar <strong>coordenadas geográficas</strong> a datos</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-blue-500">
+                                <div class="text-2xl mb-2 text-center">🗺️</div>
+                                <p class="text-sm font-bold text-awsBlue mb-1 text-center">Cartografía Base</p>
+                                <p class="text-xs text-awsGray800">Capas de <strong>referencia</strong> (IGN, ESRI, OSM)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UNIDAD 3 -->
+                    <div class="bg-gradient-to-r from-green-50/90 to-white border-4 border-awsGreen rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="text-5xl">🌍</div>
+                            <div>
+                                <h3 class="text-3xl font-bold text-awsGreen">Unidad 3</h3>
+                                <p class="text-base text-awsGray600 font-semibold">Introducción a QGIS</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-3">
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-green-500">
+                                <div class="text-2xl mb-2 text-center">🖥️</div>
+                                <p class="text-sm font-bold text-awsGreen mb-1 text-center">QGIS</p>
+                                <p class="text-xs text-awsGray800">SIG de <strong>código abierto</strong> para análisis espacial</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-green-500">
+                                <div class="text-2xl mb-2 text-center">📚</div>
+                                <p class="text-sm font-bold text-awsGreen mb-1 text-center">Capas</p>
+                                <p class="text-xs text-awsGray800">Niveles que se <strong>superponen</strong> para mapas complejos</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-green-500">
+                                <div class="text-2xl mb-2 text-center">⚙️</div>
+                                <p class="text-sm font-bold text-awsGreen mb-1 text-center">Propiedades Vector</p>
+                                <p class="text-xs text-awsGray800"><strong>Simbología, etiquetas</strong> y visualización</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-green-500">
+                                <div class="text-2xl mb-2 text-center">🗄️</div>
+                                <p class="text-sm font-bold text-awsGreen mb-1 text-center">BD Espaciales</p>
+                                <p class="text-xs text-awsGray800"><strong>Geometrías y atributos</strong> (PostGIS, GeoPackage)</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-green-500">
+                                <div class="text-2xl mb-2 text-center">🌐</div>
+                                <p class="text-sm font-bold text-awsGreen mb-1 text-center">Geoservicios</p>
+                                <p class="text-xs text-awsGray800">Servicios web <strong>(WMS, WFS, WCS)</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UNIDAD 4 -->
+                    <div class="bg-gradient-to-r from-purple-50/90 to-white border-4 border-purple-600 rounded-2xl p-5 shadow-2xl">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="text-5xl">📊</div>
+                            <div>
+                                <h3 class="text-3xl font-bold text-purple-700">Unidad 4</h3>
+                                <p class="text-base text-awsGray600 font-semibold">Estadísticas Espaciales</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-3">
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-purple-500">
+                                <div class="text-2xl mb-2 text-center">🔲</div>
+                                <p class="text-sm font-bold text-purple-700 mb-1 text-center">Unidad Espacial</p>
+                                <p class="text-xs text-awsGray800">Porción para <strong>recolección y análisis</strong></p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-purple-500">
+                                <div class="text-2xl mb-2 text-center">📈</div>
+                                <p class="text-sm font-bold text-purple-700 mb-1 text-center">Variable Espacial</p>
+                                <p class="text-xs text-awsGray800">Característica <strong>medible</strong> entre unidades</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-purple-500">
+                                <div class="text-2xl mb-2 text-center">🔢</div>
+                                <p class="text-sm font-bold text-purple-700 mb-1 text-center">Valor</p>
+                                <p class="text-xs text-awsGray800">Magnitud en una <strong>unidad espacial</strong></p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-purple-500">
+                                <div class="text-2xl mb-2 text-center">🎯</div>
+                                <p class="text-sm font-bold text-purple-700 mb-1 text-center">Interpolación</p>
+                                <p class="text-xs text-awsGray800"><strong>Estimar valores</strong> desde puntos cercanos</p>
+                            </div>
+                            <div class="bg-white/90 p-3 rounded-lg shadow-md border-t-4 border-purple-500">
+                                <div class="text-2xl mb-2 text-center">✅</div>
+                                <p class="text-sm font-bold text-purple-700 mb-1 text-center">Calidad de Datos</p>
+                                <p class="text-xs text-awsGray800">Evaluación de <strong>errores</strong> y metadatos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota al pie -->
+                <div class="mt-8 max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-r from-awsOrange/30 to-awsBlue/30 p-5 rounded-xl border-3 border-awsOrange/50 shadow-xl">
+                        <p class="text-lg text-center text-awsGray800">
+                            <strong class="text-awsOrange text-xl">💡 Importante:</strong> Estos conceptos son fundamentales para comprender el ecosistema GIS en Python <strong>(GeoPandas, Shapely, Fiona)</strong> que veremos en esta unidad
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- Slide: Repaso - Datos Geoespaciales -->
+            <section>
+                <h2 class="text-5xl font-bold mb-12 text-awsBlue">Repaso: Datos Geoespaciales</h2>
+
+                <div class="grid grid-cols-2 gap-12 max-w-7xl mx-auto">
+                    <!-- DATOS VECTORIALES -->
+                    <div class="bg-gradient-to-br from-blue-50/90 to-white border-4 border-awsBlue p-10 rounded-2xl shadow-2xl">
+                        <div class="text-center mb-8">
+                            <div class="text-7xl mb-4">📐</div>
+                            <h3 class="text-5xl font-bold text-awsBlue">VECTORIALES</h3>
+                        </div>
+                        <p class="text-2xl text-center text-awsGray800 mb-8 font-semibold">
+                            Geometrías + Atributos
+                        </p>
+                        <div class="space-y-5">
+                            <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                                <div class="text-5xl mb-2">📍</div>
+                                <p class="font-bold text-awsBlue text-2xl">PUNTOS</p>
+                                <p class="text-lg text-awsGray800">Ciudades, estaciones</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                                <div class="text-5xl mb-2">〰️</div>
+                                <p class="font-bold text-awsBlue text-2xl">LÍNEAS</p>
+                                <p class="text-lg text-awsGray800">Calles, ríos</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+                                <div class="text-5xl mb-2">⬛</div>
+                                <p class="font-bold text-awsBlue text-2xl">POLÍGONOS</p>
+                                <p class="text-lg text-awsGray800">Provincias, países</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-awsBlue/10 p-4 rounded-lg">
+                            <p class="text-base font-bold text-awsBlue">Formatos: .shp, .gpkg, .geojson</p>
+                        </div>
+                    </div>
+
+                    <!-- DATOS RASTER -->
+                    <div class="bg-gradient-to-br from-orange-50/90 to-white border-4 border-awsOrange p-10 rounded-2xl shadow-2xl">
+                        <div class="text-center mb-8">
+                            <div class="text-7xl mb-4">🎨</div>
+                            <h3 class="text-5xl font-bold text-awsOrange">RASTER</h3>
+                        </div>
+                        <p class="text-2xl text-center text-awsGray800 mb-8 font-semibold">
+                            Grilla de Píxeles
+                        </p>
+                        <div class="bg-white p-8 rounded-xl shadow-lg">
+                            <p class="font-bold text-awsOrange mb-6 text-3xl text-center">Cada celda = valor</p>
+                            <div class="grid grid-cols-3 gap-3 mb-6">
+                                <div class="bg-yellow-200 h-16 rounded"></div>
+                                <div class="bg-orange-300 h-16 rounded"></div>
+                                <div class="bg-red-400 h-16 rounded"></div>
+                                <div class="bg-green-300 h-16 rounded"></div>
+                                <div class="bg-blue-300 h-16 rounded"></div>
+                                <div class="bg-purple-300 h-16 rounded"></div>
+                            </div>
+                            <ul class="text-lg text-awsGray800 space-y-2">
+                                <li>• Imágenes satelitales</li>
+                                <li>• Modelos de elevación</li>
+                                <li>• Índices espectrales</li>
+                            </ul>
+                        </div>
+                        <div class="mt-6 bg-awsOrange/10 p-4 rounded-lg">
+                            <p class="text-base font-bold text-awsOrange">Formatos: .tif, .img, .png</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Repaso - QGIS y Conceptos Clave -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Repaso: QGIS y Conceptos Clave</h2>
+
+                <div class="grid grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- QGIS -->
+                    <div class="bg-gradient-to-br from-green-50/80 to-white border-l-4 border-green-600 p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">🗺️</span>
+                            <h3 class="text-3xl font-bold text-green-700">QGIS</h3>
+                        </div>
+                        <p class="text-lg text-awsGray800 mb-4">
+                            Software SIG <span class="font-bold text-green-700">libre y open source</span>
+                        </p>
+                        <ul class="text-base text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Visualización y edición de datos geoespaciales</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Análisis espacial con caja de herramientas</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Conexión a servicios web (WMS, WFS, WCS)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Bases de datos espaciales (PostGIS)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Composiciones cartográficas</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- SISTEMAS DE COORDENADAS -->
+                    <div class="bg-gradient-to-br from-purple-50/80 to-white border-l-4 border-purple-600 p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">🌐</span>
+                            <h3 class="text-3xl font-bold text-purple-700">Sistemas de Coordenadas</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-white/70 p-4 rounded-lg">
+                                <p class="font-bold text-purple-700 mb-1">EPSG</p>
+                                <p class="text-sm text-awsGray800">Código numérico que identifica sistemas de referencia</p>
+                            </div>
+                            <div class="bg-white/70 p-4 rounded-lg">
+                                <p class="font-bold text-purple-700 mb-1">CRS</p>
+                                <p class="text-sm text-awsGray800">Coordinate Reference System - Sistema de coordenadas de referencia</p>
+                            </div>
+                            <div class="bg-white/70 p-4 rounded-lg">
+                                <p class="font-bold text-purple-700 mb-1">Proyecciones</p>
+                                <p class="text-sm text-awsGray800">Transforman superficie curva de la Tierra a un plano</p>
+                            </div>
+                            <div class="bg-white/70 p-4 rounded-lg">
+                                <p class="font-bold text-purple-700 mb-1">Georeferenciación</p>
+                                <p class="text-sm text-awsGray800">Asignar coordenadas a imágenes sin referencia espacial</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GEOSERVICIOS -->
+                <div class="bg-gradient-to-br from-awsBlue/20 to-white border-l-4 border-awsBlue p-6 rounded-xl shadow-2xl max-w-6xl mx-auto mt-8">
+                    <h3 class="text-2xl font-bold text-awsBlue mb-4">🌐 Geoservicios (OGC)</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">WMS</p>
+                            <p class="text-sm text-awsGray800">Web Map Service - Mapas como imágenes</p>
+                        </div>
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">WFS</p>
+                            <p class="text-sm text-awsGray800">Web Feature Service - Entidades vectoriales con atributos</p>
+                        </div>
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">WCS</p>
+                            <p class="text-sm text-awsGray800">Web Coverage Service - Coberturas raster</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide de Transición: De QGIS a Python -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <!-- Iconos QGIS y Python -->
+                    <div class="flex items-center justify-center space-x-8 mb-8">
+                        <div class="w-32 h-32">
+                            <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                                <path fill="#589632" d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0z"/>
+                                <path fill="#93b023" d="M256 64c-106 0-192 86-192 192s86 192 192 192 192-86 192-192S362 64 256 64z"/>
+                                <path fill="#FFF" d="M256 128c-70.7 0-128 57.3-128 128s57.3 128 128 128 128-57.3 128-128-57.3-128-128-128z"/>
+                                <circle cx="256" cy="256" r="80" fill="#589632"/>
+                                <circle cx="256" cy="256" r="40" fill="#93b023"/>
+                            </svg>
+                        </div>
+                        <div class="text-6xl text-awsBlue font-bold">→</div>
+                        <div class="w-32 h-32">
+                            <svg viewBox="0 0 256 255" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMinYMin meet">
+                                <defs>
+                                    <linearGradient x1="12.959%" y1="12.039%" x2="79.639%" y2="78.201%" id="pythonGradA">
+                                        <stop stop-color="#387EB8" offset="0%"></stop>
+                                        <stop stop-color="#366994" offset="100%"></stop>
+                                    </linearGradient>
+                                    <linearGradient x1="19.128%" y1="20.579%" x2="90.742%" y2="88.429%" id="pythonGradB">
+                                        <stop stop-color="#FFE052" offset="0%"></stop>
+                                        <stop stop-color="#FFC331" offset="100%"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M126.916.072c-64.832 0-60.784 28.115-60.784 28.115l.072 29.128h61.868v8.745H41.631S.145 61.355.145 126.77c0 65.417 36.21 63.097 36.21 63.097h21.61v-30.356s-1.165-36.21 35.632-36.21h61.362s34.475.557 34.475-33.319V33.97S194.67.072 126.916.072zM92.802 19.66a11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13 11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.13z" fill="url(#pythonGradA)"></path>
+                                <path d="M128.757 254.126c64.832 0 60.784-28.115 60.784-28.115l-.072-29.127H127.6v-8.745h86.441s41.486 4.705 41.486-60.712c0-65.416-36.21-63.096-36.21-63.096h-21.61v30.355s1.165 36.21-35.632 36.21h-61.362s-34.475-.557-34.475 33.32v56.013s-5.235 33.897 62.518 33.897zm34.114-19.586a11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.131 11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13z" fill="url(#pythonGradB)"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        De QGIS a Python
+                    </h2>
+                    <p class="text-4xl text-awsGreen mb-8">¿Por qué programar nuestros análisis GIS?</p>
+                    <div class="grid grid-cols-2 gap-8 max-w-5xl text-left mb-8">
+                        <div class="bg-white/90 p-6 rounded-xl shadow-xl">
+                            <div class="text-5xl mb-3">🔄</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-2">Reproducibilidad</h3>
+                            <p class="text-lg text-awsGray800">El código documenta exactamente qué hiciste y permite repetirlo</p>
+                        </div>
+                        <div class="bg-white/90 p-6 rounded-xl shadow-xl">
+                            <div class="text-5xl mb-3">⚡</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-2">Automatización</h3>
+                            <p class="text-lg text-awsGray800">Procesa cientos de archivos con el mismo script</p>
+                        </div>
+                        <div class="bg-white/90 p-6 rounded-xl shadow-xl">
+                            <div class="text-5xl mb-3">📈</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-2">Escalabilidad</h3>
+                            <p class="text-lg text-awsGray800">Maneja grandes volúmenes de datos eficientemente</p>
+                        </div>
+                        <div class="bg-white/90 p-6 rounded-xl shadow-xl">
+                            <div class="text-5xl mb-3">🔗</div>
+                            <h3 class="text-2xl font-bold text-awsBlue mb-2">Integración</h3>
+                            <p class="text-lg text-awsGray800">Combina análisis espacial con ciencia de datos</p>
+                        </div>
+                    </div>
+
+                    <!-- Nota sobre plugins de QGIS -->
+                    <div class="bg-gradient-to-r from-blue-50/90 to-green-50/90 border-l-4 border-awsGreen p-6 rounded-xl shadow-xl max-w-5xl">
+                        <div class="flex items-center">
+                            <div class="text-5xl mr-4">🔌</div>
+                            <div>
+                                <p class="text-xl text-awsGray800">
+                                    <span class="font-bold text-awsGreen">Bonus:</span> Los plugins de QGIS están desarrollados en Python.
+                                    <span class="font-bold text-awsBlue">Podés integrar tus scripts con QGIS</span> y extender su funcionalidad.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Ecosistema Python GIS -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Ecosistema Python para GIS</h2>
+
+                <div class="bg-gradient-to-br from-awsBlue/20 to-white border-l-4 border-awsBlue p-8 rounded-xl shadow-2xl max-w-6xl mx-auto mb-10">
+                    <p class="text-2xl text-awsGray800 leading-relaxed">
+                        Python cuenta con un <span class="font-bold text-awsBlue">ecosistema robusto</span> de bibliotecas
+                        especializadas para trabajar con datos geoespaciales, realizar análisis espaciales y crear visualizaciones cartográficas.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- GeoPandas -->
+                    <div class="bg-gradient-to-br from-green-50/80 to-white border-l-4 border-green-600 p-8 rounded-xl shadow-2xl hover:scale-105 transition-transform">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">🐼</span>
+                            <h3 class="text-4xl font-bold text-green-700">GeoPandas</h3>
+                        </div>
+                        <p class="text-xl text-awsGray800 mb-4">
+                            <span class="font-bold text-green-700">Pandas + Geometrías</span>
+                        </p>
+                        <ul class="text-lg text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>DataFrames con columna de geometrías</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Lee/escribe Shapefile, GeoJSON, GeoPackage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Operaciones espaciales: intersección, buffer, unión</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 mr-2">✓</span>
+                                <span>Visualización de mapas integrada</span>
+                            </li>
+                        </ul>
+                        <pre><code>import geopandas as gpd
+gdf = gpd.read_file('datos.shp')</code></pre>
+                    </div>
+
+                    <!-- Shapely -->
+                    <div class="bg-gradient-to-br from-blue-50/80 to-white border-l-4 border-awsBlue p-8 rounded-xl shadow-2xl hover:scale-105 transition-transform">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">⬢</span>
+                            <h3 class="text-4xl font-bold text-awsBlue">Shapely</h3>
+                        </div>
+                        <p class="text-xl text-awsGray800 mb-4">
+                            <span class="font-bold text-awsBlue">Manipulación de geometrías</span>
+                        </p>
+                        <ul class="text-lg text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">✓</span>
+                                <span>Crear puntos, líneas, polígonos</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">✓</span>
+                                <span>Operaciones geométricas (buffer, intersects)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">✓</span>
+                                <span>Cálculos: área, perímetro, distancia</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">✓</span>
+                                <span>Predicados espaciales (contains, within)</span>
+                            </li>
+                        </ul>
+                        <pre><code>from shapely.geometry import Point
+punto = Point(-58.38, -34.60)</code></pre>
+                    </div>
+
+                    <!-- Matplotlib/Folium -->
+                    <div class="bg-gradient-to-br from-purple-50/80 to-white border-l-4 border-purple-600 p-8 rounded-xl shadow-2xl hover:scale-105 transition-transform">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">📊</span>
+                            <h3 class="text-4xl font-bold text-purple-700">Matplotlib / Folium</h3>
+                        </div>
+                        <p class="text-xl text-awsGray800 mb-4">
+                            <span class="font-bold text-purple-700">Visualización de mapas</span>
+                        </p>
+                        <ul class="text-lg text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">✓</span>
+                                <span><strong>Matplotlib:</strong> Mapas estáticos, cartografía temática</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">✓</span>
+                                <span><strong>Folium:</strong> Mapas interactivos en HTML</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-purple-600 mr-2">✓</span>
+                                <span>Simbología, colores, leyendas personalizadas</span>
+                            </li>
+                        </ul>
+                        <pre><code>gdf.plot(column='poblacion',
+  cmap='YlOrRd', legend=True)</code></pre>
+                    </div>
+
+                    <!-- PyProj -->
+                    <div class="bg-gradient-to-br from-orange-50/80 to-white border-l-4 border-awsOrange p-8 rounded-xl shadow-2xl hover:scale-105 transition-transform">
+                        <div class="flex items-center mb-6">
+                            <span class="text-6xl mr-4">🌐</span>
+                            <h3 class="text-4xl font-bold text-awsOrange">PyProj</h3>
+                        </div>
+                        <p class="text-xl text-awsGray800 mb-4">
+                            <span class="font-bold text-awsOrange">Manejo de proyecciones</span>
+                        </p>
+                        <ul class="text-lg text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-awsOrange mr-2">✓</span>
+                                <span>Transformaciones entre sistemas de coordenadas</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsOrange mr-2">✓</span>
+                                <span>Soporte para códigos EPSG</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsOrange mr-2">✓</span>
+                                <span>Reproyección de datos geoespaciales</span>
+                            </li>
+                        </ul>
+                        <pre><code>gdf_reproj = gdf.to_crs(
+  epsg=5347) # Posgar 2007</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Inputs de Datos Espaciales en Python -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Inputs de Datos Espaciales en Python</h2>
+
+                <div class="bg-gradient-to-br from-awsBlue/20 to-white border-l-4 border-awsBlue p-8 rounded-xl shadow-2xl max-w-6xl mx-auto mb-10">
+                    <p class="text-2xl text-awsGray800 leading-relaxed">
+                        GeoPandas facilita la <span class="font-bold text-awsBlue">lectura y escritura</span> de diversos formatos de datos geoespaciales.
+                    </p>
+                </div>
+
+                <div class="space-y-8 max-w-6xl mx-auto">
+                    <!-- LEER ARCHIVOS VECTORIALES -->
+                    <div class="bg-gradient-to-br from-green-50/80 to-white border-l-4 border-green-600 p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">📂</span>
+                            <h3 class="text-3xl font-bold text-green-700">Leer Archivos Vectoriales</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <pre><code># Shapefile
+gdf = gpd.read_file('barrios.shp')
+
+# GeoJSON
+gdf = gpd.read_file('datos.geojson')
+
+# GeoPackage
+gdf = gpd.read_file('datos.gpkg', layer='provincias')
+
+# Desde URL (WFS)
+url = 'http://geoserver.com/wfs?...'
+gdf = gpd.read_file(url)</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- ESCRIBIR Y CONECTAR A BASES DE DATOS -->
+                    <div class="bg-gradient-to-br from-blue-50/80 to-white border-l-4 border-awsBlue p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">💾</span>
+                            <h3 class="text-3xl font-bold text-awsBlue">Escribir y Conectar a BD</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <pre><code># Guardar en diferentes formatos
+gdf.to_file('salida.shp')
+gdf.to_file('salida.geojson', driver='GeoJSON')
+
+# Conectar a PostGIS
+from sqlalchemy import create_engine
+engine = create_engine('postgresql://user:pass@host/db')
+gdf = gpd.read_postgis('SELECT * FROM tabla', engine)</code></pre>
+
+                            <div class="bg-white/70 p-4 rounded-lg border-l-4 border-awsOrange mt-6">
+                                <p class="text-sm text-awsGray800"><span class="font-bold text-awsOrange">Tip:</span> GeoPandas detecta automáticamente el formato por la extensión del archivo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UNIR DATOS TABULARES CON GEOMETRÍAS -->
+                <div class="bg-gradient-to-br from-purple-50/80 to-white border-l-4 border-purple-600 p-6 rounded-xl shadow-2xl max-w-6xl mx-auto mt-8">
+                    <h3 class="text-2xl font-bold text-purple-700 mb-4">🔗 Unir Datos Tabulares con Geometrías</h3>
+                    <pre><code># Leer CSV con datos censales
+import pandas as pd
+df = pd.read_csv('censo_2022.csv')
+
+# Leer shapefile de radios censales
+gdf_radios = gpd.read_file('radios_censales.shp')
+
+# Unir por código INDEC
+gdf_completo = gdf_radios.merge(df, on='cod_indec', how='left')</code></pre>
+                </div>
+            </section>
+
+            <!-- Slide: Manejo de Proyecciones en Python -->
+            <section>
+                <h2 class="text-5xl font-bold mb-10 text-awsBlue">Manejo de Proyecciones Geográficas</h2>
+
+                <div class="bg-gradient-to-br from-orange-50/80 to-white border-l-4 border-awsOrange p-8 rounded-xl shadow-2xl max-w-6xl mx-auto mb-10">
+                    <div class="flex items-center mb-4">
+                        <span class="text-5xl mr-4">🌐</span>
+                        <h3 class="text-3xl font-bold text-awsOrange">¿Por qué son importantes?</h3>
+                    </div>
+                    <ul class="text-xl text-awsGray800 space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-awsOrange mr-3">✓</span>
+                            <span>Para que los datos se <span class="font-bold">superpongan correctamente</span></span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-awsOrange mr-3">✓</span>
+                            <span>Para hacer <span class="font-bold">cálculos precisos</span> de distancia, área y perímetro</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-awsOrange mr-3">✓</span>
+                            <span>Para integrar datos de <span class="font-bold">diferentes fuentes</span></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="space-y-8 max-w-6xl mx-auto">
+                    <!-- CONSULTAR CRS -->
+                    <div class="bg-gradient-to-br from-blue-50/80 to-white border-l-4 border-awsBlue p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">🔍</span>
+                            <h3 class="text-3xl font-bold text-awsBlue">Consultar CRS</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <pre><code># Ver el CRS actual
+print(gdf.crs)
+# EPSG:4326 - WGS84
+
+# Verificar si tiene CRS
+if gdf.crs is None:
+    print("Sin proyección!")
+
+# Asignar CRS si falta
+gdf = gdf.set_crs(epsg=4326)</code></pre>
+                        </div>
+                    </div>
+
+                    <!-- REPROYECTAR DATOS -->
+                    <div class="bg-gradient-to-br from-green-50/80 to-white border-l-4 border-green-600 p-8 rounded-xl shadow-2xl">
+                        <div class="flex items-center mb-6">
+                            <span class="text-5xl mr-4">🔄</span>
+                            <h3 class="text-3xl font-bold text-green-700">Reproyectar</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                            <pre><code># A coordenadas proyectadas (metros)
+gdf_utm = gdf.to_crs(epsg=32721)
+# WGS84 / UTM zone 21S
+
+# Posgar 2007 Argentina
+gdf_posgar = gdf.to_crs(epsg=5347)
+
+# Igualar proyecciones entre capas
+gdf2_reproj = gdf2.to_crs(gdf1.crs)</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÓDIGOS EPSG IMPORTANTES -->
+                <div class="bg-gradient-to-br from-awsGreen/20 to-white border-l-4 border-awsGreen p-6 rounded-xl shadow-2xl max-w-6xl mx-auto mt-8">
+                    <h3 class="text-2xl font-bold text-awsGreen mb-4">📋 Códigos EPSG Comunes en Argentina</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">EPSG:4326</p>
+                            <p class="text-sm text-awsGray800">WGS84 - Lat/Lon (grados)</p>
+                        </div>
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">EPSG:5347</p>
+                            <p class="text-sm text-awsGray800">Posgar 2007 / Argentina zona 4</p>
+                        </div>
+                        <div class="bg-white/70 p-4 rounded-lg">
+                            <p class="font-bold text-awsBlue mb-1">EPSG:32721</p>
+                            <p class="text-sm text-awsGray800">WGS84 / UTM zone 21S</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide de Transición: Caso Práctico -->
+            <section class="slide-background">
+                <div class="flex flex-col items-center justify-center h-full">
+                    <div class="text-9xl mb-8">📊</div>
+                    <h2 class="text-7xl font-bold mb-6 text-awsBlue">
+                        Caso Práctico
+                    </h2>
+                    <p class="text-4xl text-awsGreen mb-8">Análisis de Datos Censales con Python</p>
+                    <div class="bg-white/90 p-8 rounded-xl shadow-2xl max-w-4xl">
+                        <p class="text-2xl text-awsGray800 mb-6">Vamos a crear mapas temáticos con datos de los censos 2001, 2010 y 2022</p>
+                        <ul class="text-xl text-awsGray800 space-y-3 text-left">
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-3">✓</span>
+                                <span>Cargar y explorar datos censales</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-3">✓</span>
+                                <span>Unir con geometrías de radios censales</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-3">✓</span>
+                                <span>Visualizar variables demográficas</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-3">✓</span>
+                                <span>Comparar evolución temporal</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Flujo de Trabajo con Datos Censales -->
+            <section>
+                <h2 class="text-5xl font-bold mb-8 text-awsBlue">Flujo de Trabajo: Datos Censales</h2>
+
+                <!-- Pasos con números -->
+                <div class="flex justify-center items-center space-x-4 mb-8 max-w-6xl mx-auto">
+                    <div class="bg-gradient-to-br from-blue-50/90 to-white border-4 border-awsBlue rounded-2xl p-6 shadow-2xl text-center flex-1">
+                        <div class="text-5xl mb-2">1️⃣</div>
+                        <h4 class="font-bold text-xl text-awsBlue">CARGAR DATOS</h4>
+                    </div>
+                    <div class="text-4xl text-awsBlue font-bold">→</div>
+                    <div class="bg-gradient-to-br from-green-50/90 to-white border-4 border-green-600 rounded-2xl p-6 shadow-2xl text-center flex-1">
+                        <div class="text-5xl mb-2">2️⃣</div>
+                        <h4 class="font-bold text-xl text-green-700">UNIR</h4>
+                    </div>
+                    <div class="text-4xl text-awsBlue font-bold">→</div>
+                    <div class="bg-gradient-to-br from-purple-50/90 to-white border-4 border-purple-600 rounded-2xl p-6 shadow-2xl text-center flex-1">
+                        <div class="text-5xl mb-2">3️⃣</div>
+                        <h4 class="font-bold text-xl text-purple-700">VISUALIZAR</h4>
+                    </div>
+                </div>
+
+                <!-- Código estilo editor -->
+                <div class="code-editor max-w-6xl mx-auto">
+                    <div class="code-editor-header">
+                        <span class="text-2xl mr-2">💻</span>
+                        <span class="code-editor-filename">flujo_trabajo_censo.py</span>
+                    </div>
+                    <pre><code># 1. Cargar datos censales y geometrías
+df = pd.read_csv('Censo 2022.csv')
+gdf = gpd.read_file('radios.shp')
+
+# 2. Unir datos por código INDEC
+gdf_censo = gdf.merge(df, on='cod_indec', how='left')
+
+# 3. Visualizar mapa temático
+gdf_censo.plot(column='poblacion', cmap='YlOrRd', legend=True)</code></pre>
+                </div>
+
+                <!-- EJEMPLO DE VARIABLES -->
+                <div class="bg-gradient-to-br from-awsBlue/20 to-white border-l-4 border-awsBlue p-6 rounded-xl shadow-2xl max-w-6xl mx-auto mt-10">
+                    <h3 class="text-2xl font-bold text-awsBlue mb-4">📊 Variables Disponibles en los Censos</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <p class="font-bold text-green-700 mb-2">Demográficas:</p>
+                            <ul class="text-sm text-awsGray800 space-y-1">
+                                <li>• Población total</li>
+                                <li>• Mujeres / Varones</li>
+                                <li>• Grupos etarios (0-14, 15-64, 65+)</li>
+                                <li>• Densidad poblacional</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-awsOrange mb-2">Socioeconómicas:</p>
+                            <ul class="text-sm text-awsGray800 space-y-1">
+                                <li>• NBI (Necesidades Básicas Insatisfechas)</li>
+                                <li>• Educación secundaria/universitaria</li>
+                                <li>• Población ocupada</li>
+                                <li>• Propiedad de vivienda</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-purple-700 mb-2">Servicios:</p>
+                            <ul class="text-sm text-awsGray800 space-y-1">
+                                <li>• Agua corriente</li>
+                                <li>• Gas por red</li>
+                                <li>• Celular en el hogar</li>
+                                <li>• Computadora</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide: Ejemplo de Código Completo -->
+            <section>
+                <h2 class="text-5xl font-bold mb-8 text-awsBlue">Ejemplo: Mapa de Densidad Poblacional</h2>
+
+                <!-- CÓDIGO ANCHO COMPLETO -->
+                <div class="code-editor max-w-6xl mx-auto mb-8">
+                    <div class="code-editor-header">
+                        <span class="text-2xl mr-2">💻</span>
+                        <span class="code-editor-filename">mapa_censo.py</span>
+                    </div>
+                    <pre><code>import geopandas as gpd, pandas as pd
+import matplotlib.pyplot as plt
+
+# Cargar datos
+df = pd.read_csv('censo.csv')
+gdf = gpd.read_file('radios.shp')
+
+# Unir por código
+gdf_censo = gdf.merge(df, on='cod_indec')
+
+# Crear mapa
+gdf_censo.plot(column='densidad', cmap='YlOrRd', legend=True)
+plt.savefig('mapa.png')
+plt.show()</code></pre>
+                </div>
+
+                <!-- RESULTADO VISUAL -->
+                <div class="bg-gradient-to-br from-blue-50/90 to-white border-4 border-awsBlue p-6 rounded-xl shadow-2xl max-w-6xl mx-auto">
+                    <div class="flex items-center justify-center mb-6">
+                        <div class="text-6xl mr-4">🗺️</div>
+                        <h3 class="text-3xl font-bold text-awsBlue">Resultado: Mapa Temático</h3>
+                    </div>
+                    <div class="text-center">
+                        <div class="bg-gradient-to-r from-yellow-200 via-orange-400 to-red-600 h-12 rounded-lg mb-3 max-w-2xl mx-auto"></div>
+                        <p class="text-lg text-awsGray800">Baja densidad → Alta densidad</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide Final: Trabajo Práctico 2 -->
+            <section>
+                <h2 class="text-5xl font-bold mb-6 text-awsBlue">Trabajo Práctico N° 2</h2>
+
+                <div class="bg-gradient-to-r from-awsOrange/10 to-awsBlue/10 p-6 rounded-xl mb-8 max-w-6xl mx-auto border-2 border-awsOrange/30">
+                    <div class="flex items-center justify-center">
+                        <div class="text-6xl mr-4">📝</div>
+                        <div>
+                            <h3 class="text-4xl font-bold text-awsOrange">Mapas Temáticos con Python</h3>
+                            <p class="text-xl text-awsGray800 mt-1">Análisis y visualización de datos censales argentinos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 max-w-7xl mx-auto mb-6">
+                    <!-- OBJETIVOS -->
+                    <div class="bg-gradient-to-br from-blue-50/90 to-white border-4 border-awsBlue p-6 rounded-xl shadow-2xl">
+                        <h4 class="text-2xl font-bold text-awsBlue mb-4 flex items-center">
+                            <span class="text-3xl mr-2">🎯</span> Objetivos
+                        </h4>
+                        <ul class="text-base text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">•</span>
+                                <span>Aplicar conceptos de <strong>GeoPandas</strong> y <strong>Matplotlib</strong></span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">•</span>
+                                <span>Integrar datos <strong>tabulares</strong> y <strong>espaciales</strong></span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">•</span>
+                                <span>Crear visualizaciones que comuniquen <strong>patrones territoriales</strong></span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-awsBlue mr-2">•</span>
+                                <span>Comparar <strong>evolución temporal</strong> entre censos</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- REQUISITOS TÉCNICOS -->
+                    <div class="bg-gradient-to-br from-green-50/90 to-white border-4 border-awsGreen p-6 rounded-xl shadow-2xl">
+                        <h4 class="text-2xl font-bold text-awsGreen mb-4 flex items-center">
+                            <span class="text-3xl mr-2">✅</span> Requisitos Técnicos
+                        </h4>
+                        <ul class="text-base text-awsGray800 space-y-2">
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2">1.</span>
+                                <span>Cargar <strong>CSV censal</strong> + <strong>Shapefile</strong> de radios censales</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2">2.</span>
+                                <span>Unir datos usando <strong>código INDEC</strong> como clave</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2">3.</span>
+                                <span>Generar <strong>mínimo 2 mapas temáticos</strong> diferentes</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2">4.</span>
+                                <span>Comparar <strong>2 censos</strong> (2001, 2010 o 2022)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-green-600 font-bold mr-2">5.</span>
+                                <span><strong>Documentar código</strong> con comentarios explicativos</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 max-w-7xl mx-auto">
+                    <!-- ENTREGABLES -->
+                    <div class="bg-gradient-to-br from-purple-50/90 to-white border-4 border-purple-600 p-6 rounded-xl shadow-2xl">
+                        <h4 class="text-2xl font-bold text-purple-700 mb-4 flex items-center">
+                            <span class="text-3xl mr-2">📦</span> Entregables
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="bg-white p-3 rounded-lg shadow-md">
+                                <p class="font-bold text-purple-700 mb-1">1. Script Python</p>
+                                <p class="text-sm text-awsGray800">Formato: <code class="bg-gray-200 px-2 py-1 rounded">.py</code> o <code class="bg-gray-200 px-2 py-1 rounded">.ipynb</code></p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-md">
+                                <p class="font-bold text-purple-700 mb-1">2. Mapas generados</p>
+                                <p class="text-sm text-awsGray800">Formato: <code class="bg-gray-200 px-2 py-1 rounded">.png</code> o <code class="bg-gray-200 px-2 py-1 rounded">.pdf</code> (alta resolución)</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-md">
+                                <p class="font-bold text-purple-700 mb-1">3. Informe breve</p>
+                                <p class="text-sm text-awsGray800">1-2 páginas explicando variables elegidas y conclusiones</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUGERENCIAS Y RECURSOS -->
+                    <div class="bg-gradient-to-br from-orange-50/90 to-white border-4 border-awsOrange p-6 rounded-xl shadow-2xl">
+                        <h4 class="text-2xl font-bold text-awsOrange mb-4 flex items-center">
+                            <span class="text-3xl mr-2">💡</span> Sugerencias
+                        </h4>
+                        <div class="space-y-3 mb-4">
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-awsGray800"><strong class="text-awsOrange">Variables interesantes:</strong> densidad poblacional, % hogares con NBI, acceso a servicios, nivel educativo</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-awsGray800"><strong class="text-awsOrange">Paletas sugeridas:</strong> YlOrRd, RdYlGn, viridis, plasma</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg">
+                                <p class="text-sm text-awsGray800"><strong class="text-awsOrange">Agregación:</strong> pueden agrupar radios por departamento/partido</p>
+                            </div>
+                        </div>
+                        <div class="bg-awsOrange/10 p-3 rounded-lg border-2 border-awsOrange/30">
+                            <p class="text-xs text-awsGray800 font-bold">
+                                📚 <strong>Recursos:</strong> GeoPandas Docs (geopandas.org) • IGN Argentina (ign.gob.ar)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </div>
+    </div>
+
+    <!-- Botón de menú flotante -->
+    <button class="menu-button" id="menuButton" title="Ver índice (o presiona 'M')">☰</button>
+
+    <!-- Botón de índice -->
+    <button class="index-button" id="indexButton" title="Ir al índice (Slide 2)">📋 Índice</button>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Panel de navegación -->
+    <div class="nav-panel" id="navPanel">
+        <div class="nav-panel-header">
+            <h3>📋 Índice - Parte 1 y 2</h3>
+            <p style="color: white; font-size: 0.8em; margin-top: 5px;">Presentación completa - 47 slides</p>
+            <button class="close-button" id="closeButton">✕</button>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-section">Introducción</li>
+            <li class="nav-item" data-slide="0">
+                <span class="nav-item-number">1</span>
+                <span class="nav-item-title">Portada</span>
+            </li>
+            <li class="nav-item" data-slide="1">
+                <span class="nav-item-number">2</span>
+                <span class="nav-item-title">Contenidos del Curso</span>
+            </li>
+            <li class="nav-item" data-slide="2">
+                <span class="nav-item-number">3</span>
+                <span class="nav-item-title">Transición: Introducción</span>
+            </li>
+            <li class="nav-item" data-slide="3">
+                <span class="nav-item-number">4</span>
+                <span class="nav-item-title">Objetivo General</span>
+            </li>
+            <li class="nav-item" data-slide="4">
+                <span class="nav-item-number">5</span>
+                <span class="nav-item-title">Definición de Programa</span>
+            </li>
+            <li class="nav-item" data-slide="5">
+                <span class="nav-item-number">6</span>
+                <span class="nav-item-title">¿Qué es un Algoritmo?</span>
+            </li>
+            <li class="nav-item" data-slide="6">
+                <span class="nav-item-number">7</span>
+                <span class="nav-item-title">Diagrama de Flujo del Mate</span>
+            </li>
+            <li class="nav-item" data-slide="7">
+                <span class="nav-item-number">8</span>
+                <span class="nav-item-title">Lenguaje de Programación</span>
+            </li>
+            <li class="nav-item" data-slide="8">
+                <span class="nav-item-number">9</span>
+                <span class="nav-item-title">Fórmula del Programa</span>
+            </li>
+            <li class="nav-item" data-slide="9">
+                <span class="nav-item-number">10</span>
+                <span class="nav-item-title">Compilados vs Interpretados</span>
+            </li>
+            <li class="nav-item" data-slide="10">
+                <span class="nav-item-number">11</span>
+                <span class="nav-item-title">Proceso Compilados</span>
+            </li>
+            <li class="nav-item" data-slide="11">
+                <span class="nav-item-number">12</span>
+                <span class="nav-item-title">Proceso Interpretados</span>
+            </li>
+
+            <li class="nav-section">Python, Notebooks y POO</li>
+            <li class="nav-item" data-slide="12">
+                <span class="nav-item-number">13</span>
+                <span class="nav-item-title">Transición a Python</span>
+            </li>
+            <li class="nav-item" data-slide="13">
+                <span class="nav-item-number">14</span>
+                <span class="nav-item-title">¿Qué es Python?</span>
+            </li>
+            <li class="nav-item" data-slide="14">
+                <span class="nav-item-number">15</span>
+                <span class="nav-item-title">Características de Python</span>
+            </li>
+            <li class="nav-item" data-slide="15">
+                <span class="nav-item-number">16</span>
+                <span class="nav-item-title">Stack Tecnológico</span>
+            </li>
+            <li class="nav-item" data-slide="16">
+                <span class="nav-item-number">17</span>
+                <span class="nav-item-title">Desarrollo de Soluciones</span>
+            </li>
+            <li class="nav-item" data-slide="17">
+                <span class="nav-item-number">18</span>
+                <span class="nav-item-title">Python - Aplicaciones Múltiples</span>
+            </li>
+            <li class="nav-item" data-slide="18">
+                <span class="nav-item-number">19</span>
+                <span class="nav-item-title">Python Notebooks</span>
+            </li>
+            <li class="nav-item" data-slide="19">
+                <span class="nav-item-number">20</span>
+                <span class="nav-item-title">Ventajas de Notebooks</span>
+            </li>
+            <li class="nav-item" data-slide="20">
+                <span class="nav-item-number">21</span>
+                <span class="nav-item-title">Google Colab</span>
+            </li>
+            <li class="nav-item" data-slide="21">
+                <span class="nav-item-number">22</span>
+                <span class="nav-item-title">POO</span>
+            </li>
+            <li class="nav-item" data-slide="22">
+                <span class="nav-item-number">23</span>
+                <span class="nav-item-title">Conceptos Clave POO</span>
+            </li>
+            <li class="nav-item" data-slide="23">
+                <span class="nav-item-number">24</span>
+                <span class="nav-item-title">Ejemplo POO Python</span>
+            </li>
+            <li class="nav-item" data-slide="24">
+                <span class="nav-item-number">25</span>
+                <span class="nav-item-title">POO en GIS</span>
+            </li>
+
+            <li class="nav-section">Entornos Virtuales</li>
+            <li class="nav-item" data-slide="25">
+                <span class="nav-item-number">26</span>
+                <span class="nav-item-title">Transición: Entornos Virtuales</span>
+            </li>
+            <li class="nav-item" data-slide="26">
+                <span class="nav-item-number">27</span>
+                <span class="nav-item-title">¿Qué es un Entorno Virtual?</span>
+            </li>
+            <li class="nav-item" data-slide="27">
+                <span class="nav-item-number">28</span>
+                <span class="nav-item-title">¿Por qué usar venv?</span>
+            </li>
+            <li class="nav-item" data-slide="28">
+                <span class="nav-item-number">29</span>
+                <span class="nav-item-title">Crear Entorno Virtual</span>
+            </li>
+            <li class="nav-item" data-slide="29">
+                <span class="nav-item-number">30</span>
+                <span class="nav-item-title">Trabajar con Entorno Virtual</span>
+            </li>
+            <li class="nav-item" data-slide="30">
+                <span class="nav-item-number">31</span>
+                <span class="nav-item-title">requirements.txt</span>
+            </li>
+            <li class="nav-item" data-slide="31">
+                <span class="nav-item-number">32</span>
+                <span class="nav-item-title">Flujo de Trabajo con venv</span>
+            </li>
+            <li class="nav-item" data-slide="32">
+                <span class="nav-item-number">33</span>
+                <span class="nav-item-title">venv vs conda</span>
+            </li>
+            <li class="nav-item" data-slide="33">
+                <span class="nav-item-number">34</span>
+                <span class="nav-item-title">Ejercicio Práctico</span>
+            </li>
+
+            <li class="nav-section">Ecosistema GIS</li>
+            <li class="nav-item" data-slide="34">
+                <span class="nav-item-number">35</span>
+                <span class="nav-item-title">Transición: Ecosistema GIS</span>
+            </li>
+            <li class="nav-item" data-slide="35">
+                <span class="nav-item-number">36</span>
+                <span class="nav-item-title">¿Qué es un SIG/GIS?</span>
+            </li>
+
+            <li class="nav-section">Python GIS - Parte 2</li>
+            <li class="nav-item" data-slide="36">
+                <span class="nav-item-number">37</span>
+                <span class="nav-item-title">📚 Conceptos Clave Unidades 2, 3 y 4</span>
+            </li>
+            <li class="nav-item" data-slide="37">
+                <span class="nav-item-number">38</span>
+                <span class="nav-item-title">Repaso: Datos Geoespaciales</span>
+            </li>
+            <li class="nav-item" data-slide="38">
+                <span class="nav-item-number">39</span>
+                <span class="nav-item-title">Repaso: QGIS y Conceptos Clave</span>
+            </li>
+            <li class="nav-item" data-slide="39">
+                <span class="nav-item-number">40</span>
+                <span class="nav-item-title">De QGIS a Python</span>
+            </li>
+            <li class="nav-item" data-slide="40">
+                <span class="nav-item-number">41</span>
+                <span class="nav-item-title">Ecosistema Python para GIS</span>
+            </li>
+            <li class="nav-item" data-slide="41">
+                <span class="nav-item-number">42</span>
+                <span class="nav-item-title">Inputs de Datos Espaciales</span>
+            </li>
+            <li class="nav-item" data-slide="42">
+                <span class="nav-item-number">43</span>
+                <span class="nav-item-title">Manejo de Proyecciones</span>
+            </li>
+            <li class="nav-item" data-slide="43">
+                <span class="nav-item-number">44</span>
+                <span class="nav-item-title">Caso Práctico: Censos</span>
+            </li>
+            <li class="nav-item" data-slide="44">
+                <span class="nav-item-number">45</span>
+                <span class="nav-item-title">Flujo de Trabajo Censos</span>
+            </li>
+            <li class="nav-item" data-slide="45">
+                <span class="nav-item-number">46</span>
+                <span class="nav-item-title">Ejemplo: Mapa de Densidad</span>
+            </li>
+            <li class="nav-item" data-slide="46">
+                <span class="nav-item-number">47</span>
+                <span class="nav-item-title">Trabajo Práctico 2</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Reveal.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/plugin/notes/notes.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/plugin/highlight/highlight.min.js"></script>
+
+    <script>
+        // Inicializar Reveal.js
+        Reveal.initialize({
+            hash: true,
+            slideNumber: true,
+            transition: 'slide',
+            backgroundTransition: 'fade',
+            plugins: [ RevealNotes, RevealHighlight ],
+            // Configuración adicional
+            width: 1920,
+            height: 1080,
+            margin: 0.1,
+            minScale: 0.2,
+            maxScale: 2.0,
+            // Habilitar teclas de navegación
+            keyboard: {
+                77: function() { toggleMenu(); }, // Tecla 'M' para abrir/cerrar menú
+                79: function() { Reveal.toggleOverview(); } // Tecla 'O' para vista general
+            }
+        });
+
+        // Elementos del DOM
+        const menuButton = document.getElementById('menuButton');
+        const indexButton = document.getElementById('indexButton');
+        const navPanel = document.getElementById('navPanel');
+        const closeButton = document.getElementById('closeButton');
+        const overlay = document.getElementById('overlay');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        // Función para abrir/cerrar el menú
+        function toggleMenu() {
+            navPanel.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        // Función para ir al índice (slide 2)
+        function goToIndex() {
+            Reveal.slide(1); // Slide 2 es el índice 1 (base 0)
+        }
+
+        // Event listeners para botones
+        menuButton.addEventListener('click', toggleMenu);
+        indexButton.addEventListener('click', goToIndex);
+        closeButton.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Event listener para cada item del menú
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const slideIndex = parseInt(this.getAttribute('data-slide'));
+                console.log('Navegando a slide:', slideIndex, 'Título:', this.querySelector('.nav-item-title').textContent);
+
+                // Usar Reveal.slide con índice horizontal
+                Reveal.slide(slideIndex, 0);
+
+                // Alternativa: Si Reveal.slide no funciona, usar slideTo
+                // Reveal.slideTo(slideIndex, 0);
+
+                toggleMenu();
+            });
+        });
+
+        // Resaltar el slide actual en el menú
+        Reveal.on('slidechanged', event => {
+            navItems.forEach(item => {
+                item.style.background = '';
+            });
+            const currentSlideIndex = event.indexh;
+            const currentNavItem = document.querySelector(`.nav-item[data-slide="${currentSlideIndex}"]`);
+            if (currentNavItem) {
+                currentNavItem.style.background = 'rgba(9, 114, 211, 0.2)';
+            }
+        });
+
+        // Cerrar menú con la tecla ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && navPanel.classList.contains('open')) {
+                toggleMenu();
+            }
+        });
+    </script>
+</body>
+</html>
