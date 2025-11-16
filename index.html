@@ -36,10 +36,26 @@
         .reveal {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #ffffff;
+            font-size: 32px; /* Aumentado de tamaño base */
         }
-        .reveal h1, .reveal h2, .reveal h3 {
+        .reveal h1 {
             text-transform: none;
             color: #16191F;
+            font-size: 2.5em; /* Títulos más grandes */
+        }
+        .reveal h2 {
+            text-transform: none;
+            color: #16191F;
+            font-size: 2em;
+        }
+        .reveal h3 {
+            text-transform: none;
+            color: #16191F;
+            font-size: 1.5em;
+        }
+        .reveal p, .reveal li {
+            font-size: 1em; /* Basado en el nuevo font-size de 32px */
+            line-height: 1.6;
         }
         .reveal section {
             color: #16191F;
@@ -3078,13 +3094,35 @@ plt.show()</code></pre>
             height: 1080,
             margin: 0.1,
             minScale: 0.2,
-            maxScale: 2.0,
+            maxScale: 3.0, // Aumentado para permitir más zoom
             // Habilitar teclas de navegación
             keyboard: {
                 77: function() { toggleMenu(); }, // Tecla 'M' para abrir/cerrar menú
                 79: function() { Reveal.toggleOverview(); } // Tecla 'O' para vista general
             }
         });
+
+        // ========================================
+        // ZOOM CON RUEDITA DEL MOUSE
+        // ========================================
+        let currentZoom = 1.0;
+        const zoomStep = 0.1;
+        const minZoom = 0.5;
+        const maxZoom = 3.0;
+
+        document.addEventListener('wheel', function(e) {
+            // Detectar si se usa Ctrl/Cmd + ruedita (zoom estándar del navegador)
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+
+                const delta = e.deltaY > 0 ? -zoomStep : zoomStep;
+                currentZoom = Math.max(minZoom, Math.min(maxZoom, currentZoom + delta));
+
+                const revealElement = document.querySelector('.reveal');
+                revealElement.style.transform = `scale(${currentZoom})`;
+                revealElement.style.transformOrigin = 'center center';
+            }
+        }, { passive: false });
 
         // Elementos del DOM
         const menuButton = document.getElementById('menuButton');
