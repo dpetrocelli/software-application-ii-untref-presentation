@@ -1,0 +1,65 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Buenos Aires",
+        "poblacion": 3075000,
+        "tipo": "capital"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-58.3816, -34.6037]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Córdoba",
+        "poblacion": 1391000,
+        "tipo": "ciudad"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-64.1888, -31.4201]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Rosario",
+        "poblacion": 948000,
+        "tipo": "ciudad"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-60.6393, -32.9468]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "Mendoza",
+        "poblacion": 115000,
+        "tipo": "ciudad"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-68.8272, -32.8895]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nombre": "La Plata",
+        "poblacion": 654000,
+        "tipo": "ciudad"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-57.9545, -34.9205]
+      }
+    }
+  ]
+}
